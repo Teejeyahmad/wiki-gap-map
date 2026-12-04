@@ -1,0 +1,13 @@
+{
+  "name": "wiki-gap-map",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --workspace @gapmap/client",
+    "build:client": "npm run build --workspace @gapmap/client"
+  }
+}

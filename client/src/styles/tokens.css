@@ -1,0 +1,71 @@
+:root {
+  /* Dark theme (default) */
+  --bg: #0e1116;
+  --surface: #161b22;
+  --surface-elevated: #1f2630;
+  --line: #262d36;
+  --text: #e6e8eb;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --accent-subtle: rgba(88, 166, 255, 0.14);
+
+  /* Map-specific surface tokens (dark) */
+  --map-canvas: #0e1116;
+  --map-country-fill: #161b22;
+  --map-state-stroke: #303843;
+  --map-state-hover-fill: #1f2b3d;
+  --map-state-hover-stroke: #58a6ff;
+  --map-border-glow: rgba(88, 166, 255, 0.22);
+  --map-border-line: #58a6ff;
+  --map-dot-stroke: #0e1116;
+
+  /* Status colors */
+  --state-open: #e5604f;
+  --state-closed: #4cc38a;
+  --state-confirmed: #2f9e6f;
+  --state-removed: #8b8d98;
+
+  /* Spacing & Typography */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+
+  --text-sm: 0.8rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.56rem;
+
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+}
+
+/* Wikimedia Codex Light Theme */
+:root[data-theme='light'] {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-elevated: #f8f9fa;
+  --line: #a2a9b1;
+  --text: #202122;
+  --muted: #54595d;
+  --accent: #3366cc;
+  --accent-subtle: #eaf3ff;
+
+  /* Map-specific surface tokens (light) */
+  --map-canvas: #f8f9fa;
+  --map-country-fill: #ffffff;
+  --map-state-stroke: #a2a9b1;
+  --map-state-hover-fill: #eaf3ff;
+  --map-state-hover-stroke: #3366cc;
+  --map-border-glow: rgba(51, 102, 204, 0.18);
+  --map-border-line: #2a4b8d;
+  --map-dot-stroke: #ffffff;
+
+  /* High-contrast status colors for light backgrounds */
+  --state-open: #d73333;
+  --state-closed: #14866d;
+  --state-confirmed: #0e6552;
+  --state-removed: #72777d;
+}
