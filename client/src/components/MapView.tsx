@@ -11,11 +11,8 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, Geometry, Point } from 'geojson';
 import type { GapItem, Lang } from '@gapmap/shared';
-import {
-  MAP_PALETTES,
-  STATE_COLORS_BY_THEME,
-  type ThemeMode,
-} from '../lib/colors';
+import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
+import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 import '../lib/maplibreSetup';
 
 // Tight bounds around Nigeria + wide panning box so portrait mobile viewports can pan/zoom freely
@@ -45,8 +42,8 @@ function getCircleColor(theme: ThemeMode): ExpressionSpecification {
   ];
 }
 
-function escapeHtml(value: string): string {
-  return value
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -54,10 +51,7 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function toGeoJson(
-  items: readonly GapItem[],
-  lang: Lang
-): FeatureCollection<Point> {
+function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
     features: items.map((item) => ({
@@ -78,9 +72,7 @@ function toGeoJson(
 
 function getStateName(props: Record<string, unknown> | null | undefined): string {
   if (!props) return 'Unknown State';
-  return String(
-    props.shapeName ?? props.NAME_1 ?? props.state ?? props.name ?? 'Unknown State'
-  );
+  return String(props.shapeName ?? props.NAME_1 ?? props.state ?? props.name ?? 'Unknown State');
 }
 
 function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
@@ -113,11 +105,7 @@ function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
  * Syncs canvas dimensions, clears accumulated camera padding, and clamps
  * non-negative integer insets so MapLibre always has room to fit bounds.
  */
-function getSafePadding(
-  map: MapLibreMap,
-  sheetHeightVh: number,
-  extraTop = 40
-): PaddingOptions {
+function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40): PaddingOptions {
   map.resize();
 
   const canvas = map.getCanvas();
@@ -137,13 +125,10 @@ function getSafePadding(
   const maxVerticalPad = Math.max(0, height - 140);
   const safeTop = Math.max(
     0,
-    Math.min(Math.max(Math.round(extraTop), 56), Math.floor(maxVerticalPad * 0.3))
+    Math.min(Math.max(Math.round(extraTop), 56), Math.floor(maxVerticalPad * 0.3)),
   );
   const desiredBottom = Math.round((window.innerHeight * sheetHeightVh) / 100) + 12;
-  const safeBottom = Math.max(
-    0,
-    Math.min(desiredBottom, Math.max(0, maxVerticalPad - safeTop))
-  );
+  const safeBottom = Math.max(0, Math.min(desiredBottom, Math.max(0, maxVerticalPad - safeTop)));
   const safeHorizontal = Math.max(0, Math.min(20, Math.floor(width * 0.1)));
 
   return {
@@ -154,40 +139,66 @@ function getSafePadding(
   };
 }
 
-function buildItemPopupHTML(props: Record<string, unknown>): string {
+function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en'): string {
+  const strings = UI_STRINGS[uiLang] ?? UI_STRINGS.en;
+
   const rawLabel = String(props.label ?? 'Untitled');
   const rawQid = String(props.qid ?? '');
   const rawLang = String(props.lang ?? 'en');
+  const rawCategory = String(props.category ?? '');
+  const rawState = String(props.state ?? '');
+
+  const translatedStatus =
+    rawState in strings.states ? strings.states[rawState as keyof typeof strings.states] : rawState;
 
   const label = escapeHtml(rawLabel);
   const qid = escapeHtml(rawQid);
-  const status = escapeHtml(String(props.state ?? ''));
-  const category = escapeHtml(String(props.category ?? ''));
+  const status = escapeHtml(translatedStatus);
+  const category = escapeHtml(formatCategory(rawCategory, uiLang));
   const region = escapeHtml(String(props.region ?? ''));
   const sitelinks = Number(props.sitelinks ?? 0);
+  const editLabel = escapeHtml(strings.editArticle ?? 'Edit');
+  const sitelinksLabel = escapeHtml(strings.sitelinksLabel);
 
-  const wikidataUrl = rawQid
-    ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}`
-    : '';
+  const wikidataUrl = rawQid ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}` : '';
   const wikipediaUrl = rawLabel
     ? `https://${encodeURIComponent(rawLang)}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(rawLabel)}`
+    : '';
+  const wikipediaEditUrl = rawLabel
+    ? `https://${encodeURIComponent(rawLang)}.wikipedia.org/w/index.php?title=${encodeURIComponent(rawLabel)}&action=edit`
     : '';
 
   return `
     <div class="map-popup">
       <div class="map-popup__header">
         <strong class="map-popup__title">${label}</strong>
-        ${qid ? `<span class="map-popup__qid">${qid}</span>` : ''}
+        ${
+          wikipediaEditUrl
+            ? `<a
+                 class="map-popup__edit-btn"
+                 href="${wikipediaEditUrl}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="${editLabel} on ${escapeHtml(rawLang.toUpperCase())} Wikipedia"
+               >
+                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                 </svg>
+                 <span>${editLabel}</span>
+               </a>`
+            : ''
+        }
       </div>
 
       <div class="map-popup__meta">
         <span class="map-popup__badge">${status}</span>
         ${category ? `<span class="map-popup__chip">${category}</span>` : ''}
         ${region ? `<span class="map-popup__chip">${region}</span>` : ''}
+        ${qid ? `<span class="map-popup__qid">${qid}</span>` : ''}
       </div>
 
       <div class="map-popup__stats">
-        <span><strong>${sitelinks}</strong> Wikidata sitelinks</span>
+        <span><strong>${sitelinks}</strong> Wikidata ${sitelinksLabel}</span>
       </div>
 
       <div class="map-popup__actions">
@@ -213,6 +224,7 @@ function buildItemPopupHTML(props: Record<string, unknown>): string {
 interface Props {
   items: readonly GapItem[];
   lang: Lang;
+  uiLang?: UiLang;
   theme?: ThemeMode;
   selectedItem?: GapItem | null;
   onSelectItem?: (item: GapItem | null) => void;
@@ -225,6 +237,7 @@ interface Props {
 export function MapView({
   items,
   lang,
+  uiLang = 'en',
   theme = 'dark',
   selectedItem = null,
   onSelectItem,
@@ -237,9 +250,11 @@ export function MapView({
   const mapRef = useRef<MapLibreMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
   const statesGeoJsonRef = useRef<FeatureCollection | null>(null);
+  const activePopupPropsRef = useRef<Record<string, unknown> | null>(null);
   const isPopupPinnedRef = useRef(false);
   const selectedStateIdRef = useRef<string | number | null>(null);
   const sheetHeightRef = useRef(sheetHeightVh);
+  const uiLangRef = useRef<UiLang>(uiLang);
 
   const [ready, setReady] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
@@ -248,6 +263,10 @@ export function MapView({
   useEffect(() => {
     sheetHeightRef.current = sheetHeightVh;
   }, [sheetHeightVh]);
+
+  useEffect(() => {
+    uiLangRef.current = uiLang;
+  }, [uiLang]);
 
   // Initialize MapLibre once
   useEffect(() => {
@@ -301,6 +320,7 @@ export function MapView({
       clearCloseTimer();
       isPopupPinnedRef.current = false;
       activePinId = undefined;
+      activePopupPropsRef.current = null;
       itemPopup.remove();
     };
 
@@ -313,10 +333,11 @@ export function MapView({
     const openPinPopup = (
       coords: [number, number],
       props: Record<string, unknown>,
-      pin: boolean
+      pin: boolean,
     ) => {
       clearCloseTimer();
-      itemPopup.setLngLat(coords).setHTML(buildItemPopupHTML(props)).addTo(map);
+      activePopupPropsRef.current = props;
+      itemPopup.setLngLat(coords).setHTML(buildItemPopupHTML(props, uiLangRef.current)).addTo(map);
       if (pin) isPopupPinnedRef.current = true;
 
       const popupEl = itemPopup.getElement();
@@ -330,6 +351,7 @@ export function MapView({
     itemPopup.on('close', () => {
       isPopupPinnedRef.current = false;
       activePinId = undefined;
+      activePopupPropsRef.current = null;
       onSelectItem?.(null);
     });
 
@@ -457,6 +479,20 @@ export function MapView({
         },
       });
 
+      // Static selection ring around the active item pin
+      map.addLayer({
+        id: 'items-dots-selected',
+        type: 'circle',
+        source: ITEMS_SOURCE_ID,
+        filter: ['==', ['get', 'qid'], ''],
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 8.5, 10, 14.5],
+          'circle-color': 'transparent',
+          'circle-stroke-width': 2.25,
+          'circle-stroke-color': palette.borderLine,
+        },
+      });
+
       // Fit initial view once canvas has its true measured dimensions
       map.fitBounds(NIGERIA_BOUNDS, {
         padding: getSafePadding(map, sheetHeightRef.current, 32),
@@ -471,18 +507,12 @@ export function MapView({
         map.getCanvas().style.cursor = 'pointer';
 
         if (hoveredStateId !== null && hoveredStateId !== feature.id) {
-          map.setFeatureState(
-            { source: STATES_SOURCE_ID, id: hoveredStateId },
-            { hover: false }
-          );
+          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: false });
         }
 
         if (feature.id !== undefined) {
           hoveredStateId = feature.id;
-          map.setFeatureState(
-            { source: STATES_SOURCE_ID, id: hoveredStateId },
-            { hover: true }
-          );
+          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: true });
         }
 
         setHoveredState(getStateName(feature.properties));
@@ -491,10 +521,7 @@ export function MapView({
       map.on('mouseleave', 'nigeria-states-fill', () => {
         map.getCanvas().style.cursor = '';
         if (hoveredStateId !== null) {
-          map.setFeatureState(
-            { source: STATES_SOURCE_ID, id: hoveredStateId },
-            { hover: false }
-          );
+          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: false });
           hoveredStateId = null;
         }
         setHoveredState(null);
@@ -514,7 +541,7 @@ export function MapView({
         ) {
           map.setFeatureState(
             { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
-            { selected: false }
+            { selected: false },
           );
         }
 
@@ -522,7 +549,7 @@ export function MapView({
           selectedStateIdRef.current = clickedFeature.id;
           map.setFeatureState(
             { source: STATES_SOURCE_ID, id: clickedFeature.id },
-            { selected: true }
+            { selected: true },
           );
         }
 
@@ -532,7 +559,7 @@ export function MapView({
 
         const fullFeature =
           statesGeoJsonRef.current?.features.find(
-            (f) => getStateName(f.properties) === stateName
+            (f) => getStateName(f.properties) === stateName,
           ) ?? clickedFeature;
 
         const bounds = getFeatureBounds(fullFeature);
@@ -564,7 +591,7 @@ export function MapView({
           openPinPopup(
             feature.geometry.coordinates.slice() as [number, number],
             feature.properties ?? {},
-            false
+            false,
           );
         } else {
           clearCloseTimer();
@@ -585,7 +612,7 @@ export function MapView({
         openPinPopup(
           feature.geometry.coordinates.slice() as [number, number],
           feature.properties ?? {},
-          true
+          true,
         );
       });
 
@@ -618,6 +645,13 @@ export function MapView({
     };
   }, []);
 
+  // Keep the static selection ring synced with selectedItem
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !map.getLayer('items-dots-selected')) return;
+    map.setFilter('items-dots-selected', ['==', ['get', 'qid'], selectedItem?.qid ?? '']);
+  }, [ready, selectedItem]);
+
   // Clear polygon selection highlight & zoom out when selectedRegion is cleared from the side panel
   useEffect(() => {
     const map = mapRef.current;
@@ -626,7 +660,7 @@ export function MapView({
     if (selectedStateIdRef.current !== null) {
       map.setFeatureState(
         { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
-        { selected: false }
+        { selected: false },
       );
       selectedStateIdRef.current = null;
     }
@@ -674,6 +708,7 @@ export function MapView({
     map.setPaintProperty('items-dots-pulse', 'circle-color', dotColor);
     map.setPaintProperty('items-dots', 'circle-color', dotColor);
     map.setPaintProperty('items-dots', 'circle-stroke-color', palette.dotStroke);
+    map.setPaintProperty('items-dots-selected', 'circle-stroke-color', palette.borderLine);
   }, [ready, theme]);
 
   // Efficient GPU-uniform pulse animation for active gap dots
@@ -681,9 +716,7 @@ export function MapView({
     const map = mapRef.current;
     if (!ready || !map) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
       map.setPaintProperty('items-dots-pulse', 'circle-opacity', 0);
@@ -756,8 +789,19 @@ export function MapView({
     if (!ready || !map || !popup || !selectedItem) return;
 
     const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
+    const popupProps: Record<string, unknown> = {
+      qid: selectedItem.qid,
+      label: selectedItem.label,
+      category: selectedItem.category,
+      region: selectedItem.region ?? '',
+      sitelinks: selectedItem.sitelinks,
+      state: selectedItem.state[lang],
+      lang,
+    };
+
     setZoomedState(selectedItem.region ?? selectedItem.label);
     isPopupPinnedRef.current = true;
+    activePopupPropsRef.current = popupProps;
 
     map.flyTo({
       center: coords,
@@ -766,33 +810,46 @@ export function MapView({
       duration: 700,
     });
 
-    popup
-      .setLngLat(coords)
-      .setHTML(
-        buildItemPopupHTML({
-          qid: selectedItem.qid,
-          label: selectedItem.label,
-          category: selectedItem.category,
-          region: selectedItem.region ?? '',
-          sitelinks: selectedItem.sitelinks,
-          state: selectedItem.state[lang],
-          lang,
-        })
-      )
-      .addTo(map);
+    popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current)).addTo(map);
   }, [ready, selectedItem, lang, sheetHeightVh]);
+
+  // Re-translate an already-open popup immediately when uiLang, lang, or items change
+  useEffect(() => {
+    const popup = popupRef.current;
+    const currentProps = activePopupPropsRef.current;
+    if (!ready || !popup || !popup.isOpen() || !currentProps) return;
+
+    const qid = String(currentProps.qid ?? '');
+    const latestItem = items.find((item) => item.qid === qid);
+
+    const nextProps: Record<string, unknown> = latestItem
+      ? {
+          qid: latestItem.qid,
+          label: latestItem.label,
+          category: latestItem.category,
+          region: latestItem.region ?? '',
+          sitelinks: latestItem.sitelinks,
+          state: latestItem.state[lang],
+          lang,
+        }
+      : { ...currentProps, lang };
+
+    activePopupPropsRef.current = nextProps;
+    popup.setHTML(buildItemPopupHTML(nextProps, uiLang));
+  }, [ready, uiLang, lang, items]);
 
   const handleResetView = () => {
     setZoomedState(null);
     onSelectItem?.(null);
     onSelectRegion?.(null);
     isPopupPinnedRef.current = false;
+    activePopupPropsRef.current = null;
     popupRef.current?.remove();
 
     if (selectedStateIdRef.current !== null && mapRef.current) {
       mapRef.current.setFeatureState(
         { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
-        { selected: false }
+        { selected: false },
       );
       selectedStateIdRef.current = null;
     }
@@ -815,11 +872,7 @@ export function MapView({
         <div className="map-hud">
           <span className="map-hud__label">{activeHudLabel}</span>
           {(zoomedState || selectedRegion) && (
-            <button
-              type="button"
-              className="map-hud__reset"
-              onClick={handleResetView}
-            >
+            <button type="button" className="map-hud__reset" onClick={handleResetView}>
               {resetLabel}
             </button>
           )}

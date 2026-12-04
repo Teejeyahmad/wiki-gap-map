@@ -39,8 +39,9 @@ export default function App() {
   const t = UI_STRINGS[uiLang];
 
   // Derive selectedItem from latest items array so live state changes update the popup
-  const selectedItem =
-    selectedQid ? (items.find((item) => item.qid === selectedQid) ?? null) : null;
+  const selectedItem = selectedQid
+    ? (items.find((item) => item.qid === selectedQid) ?? null)
+    : null;
 
   function simulateClosedGap() {
     const open = items.filter((item) => item.state[lang] === 'open');
@@ -82,8 +83,7 @@ export default function App() {
 
     const snaps: SheetSnap[] = ['peek', 'half', 'full'];
     const closest = snaps.reduce((best, candidate) =>
-      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) <
-      Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
+      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) < Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
         ? candidate
         : best,
     );
@@ -91,9 +91,7 @@ export default function App() {
   };
 
   const cycleSnap = () => {
-    setSheetSnap((prev) =>
-      prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half',
-    );
+    setSheetSnap((prev) => (prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half'));
   };
 
   const handleSelectItem = (item: GapItem | null) => {
@@ -116,9 +114,7 @@ export default function App() {
           uiLang={uiLang}
           onUiLangChange={setUiLang}
           theme={theme}
-          onThemeToggle={() =>
-            setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-          }
+          onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         />
       </header>
 
@@ -126,11 +122,17 @@ export default function App() {
         <MapView
           items={items}
           lang={lang}
+          uiLang={uiLang}
           theme={theme}
           selectedItem={selectedItem}
           onSelectItem={handleSelectItem}
           selectedRegion={selectedRegion}
-          onSelectRegion={setSelectedRegion}
+          onSelectRegion={(region) => {
+            setSelectedRegion(region);
+            if (region && sheetSnap === 'full') {
+              setSheetSnap('half');
+            }
+          }}
           resetLabel={t.resetView}
           sheetHeightVh={activeHeightVh}
         />
@@ -158,11 +160,7 @@ export default function App() {
               {lang.toUpperCase()} {t.wikipediaSuffix}
             </h2>
             {import.meta.env.DEV && (
-              <button
-                type="button"
-                className="button button--sm"
-                onClick={simulateClosedGap}
-              >
+              <button type="button" className="button button--sm" onClick={simulateClosedGap}>
                 {t.simulateClosed}
               </button>
             )}

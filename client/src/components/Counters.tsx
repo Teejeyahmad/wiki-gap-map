@@ -1,15 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GapItem, GapState, Lang } from '@gapmap/shared';
-import { UI_STRINGS, type UiLang } from '../lib/uiStrings';
+import { UI_STRINGS, formatCategory, type UiLang } from '../lib/uiStrings';
+// import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 
 type VisibleState = Exclude<GapState, 'existing'>;
 
-const STATE_KEYS: readonly VisibleState[] = [
-  'open',
-  'closed',
-  'confirmed',
-  'removed',
-];
+const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
 
 // Normalizes state names across GeoJSON sources (e.g., "Lagos State" -> "lagos", "Federal Capital Territory" -> "fct")
 export function normalizeStateName(raw: string): string {
@@ -63,7 +59,7 @@ export function Counters({
     if (!selectedRegion) return items;
     const target = normalizeStateName(selectedRegion);
     return items.filter(
-      (item) => item.region !== null && normalizeStateName(item.region) === target
+      (item) => item.region !== null && normalizeStateName(item.region) === target,
     );
   }, [items, selectedRegion]);
 
@@ -146,10 +142,7 @@ export function Counters({
                 onClick={() => toggleFilter(state)}
               >
                 <span className="counter-btn__label">
-                  <span
-                    className="dot"
-                    style={{ background: `var(--state-${state})` }}
-                  />
+                  <span className="dot" style={{ background: `var(--state-${state})` }} />
                   {t.states[state]}
                 </span>
                 <strong className="counter-btn__count">{counts[state]}</strong>
@@ -224,20 +217,19 @@ export function Counters({
                 >
                   <div className="item-card__top">
                     <span className="item-card__title">
-                      <span
-                        className="dot"
-                        style={{ background: `var(--state-${itemState})` }}
-                      />
+                      <span className="dot" style={{ background: `var(--state-${itemState})` }} />
                       {item.label}
                     </span>
                     <span className="item-card__qid">{item.qid}</span>
                   </div>
 
                   <div className="item-card__meta">
-                    <span className="item-card__tag">{item.category}</span>
-                    {item.region && (
-                      <span className="item-card__region">· {item.region}</span>
+                    {item.category && (
+                      <span className="item-card__tag">
+                        {formatCategory(item.category, uiLang)}
+                      </span>
                     )}
+                    {item.region && <span className="item-card__region">· {item.region}</span>}
                     <span className="item-card__sitelinks">
                       {item.sitelinks} {t.sitelinksLabel}
                     </span>
