@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { GapItem, GapState, Lang } from '@gapmap/shared';
 import { UI_STRINGS, type UiLang } from '../lib/uiStrings';
 
@@ -11,12 +11,35 @@ const STATE_KEYS: readonly VisibleState[] = [
   'removed',
 ];
 
+// Normalizes state names across GeoJSON sources (e.g., "Lagos State" -> "lagos", "Federal Capital Territory" -> "fct")
+export function normalizeStateName(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+state$/i, '')
+    .replace(/\s+/g, ' ');
+
+  if (
+    cleaned === 'federal capital territory' ||
+    cleaned === 'fct' ||
+    cleaned === 'abuja' ||
+    cleaned === 'fct abuja'
+  ) {
+    return 'fct';
+  }
+
+  return cleaned;
+}
+
 interface Props {
   items: readonly GapItem[];
   lang: Lang;
   uiLang: UiLang;
   selectedItem: GapItem | null;
   onSelectItem: (item: GapItem) => void;
+  selectedRegion: string | null;
+  onClearRegion: () => void;
+  onSearchFocus?: () => void;
 }
 
 export function Counters({
@@ -25,12 +48,25 @@ export function Counters({
   uiLang,
   selectedItem,
   onSelectItem,
+  selectedRegion,
+  onClearRegion,
+  onSearchFocus,
 }: Props) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const t = UI_STRINGS[uiLang];
 
-  // Count items per state for the selected Wikipedia edition
+  // Scope base items to the clicked state polygon if one is selected
+  const regionScopedItems = useMemo(() => {
+    if (!selectedRegion) return items;
+    const target = normalizeStateName(selectedRegion);
+    return items.filter(
+      (item) => item.region !== null && normalizeStateName(item.region) === target
+    );
+  }, [items, selectedRegion]);
+
+  // Counts automatically reflect the active state filter
   const counts = useMemo(() => {
     const result: Record<GapState, number> = {
       open: 0,
@@ -39,15 +75,15 @@ export function Counters({
       removed: 0,
       existing: 0,
     };
-    for (const item of items) result[item.state[lang]]++;
+    for (const item of regionScopedItems) result[item.state[lang]]++;
     return result;
-  }, [items, lang]);
+  }, [regionScopedItems, lang]);
 
-  // Filter & sort items (exclude 'existing' since they are not drawn on the map)
+  // Filter by status + search query, sorted by sitelinks descending
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    return items
+    return regionScopedItems
       .filter((item) => {
         const itemState = item.state[lang];
         if (itemState === 'existing') return false;
@@ -62,14 +98,40 @@ export function Counters({
         );
       })
       .sort((a, b) => b.sitelinks - a.sitelinks);
-  }, [items, lang, query, statusFilter]);
+  }, [regionScopedItems, lang, query, statusFilter]);
 
   const toggleFilter = (state: VisibleState) => {
     setStatusFilter((prev) => (prev === state ? 'all' : state));
   };
 
+  const handleCardClick = (item: GapItem) => {
+    searchInputRef.current?.blur();
+    onSelectItem(item);
+  };
+
+  const totalVisibleInScope = regionScopedItems.length - counts.existing;
+
   return (
     <div className="panel-content">
+      {/* Active State Polygon Filter Banner */}
+      {selectedRegion && (
+        <div className="region-filter-banner" role="status">
+          <span className="region-filter-banner__text">
+            <span className="region-filter-banner__label">{t.regionLabel}:</span>{' '}
+            <strong>{selectedRegion}</strong>
+          </span>
+          <button
+            type="button"
+            className="region-filter-banner__clear"
+            onClick={onClearRegion}
+            aria-label={t.clearRegion}
+            title={t.clearRegion}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       {/* Interactive Status Filter Rows */}
       <ul className="counters" role="list">
         {STATE_KEYS.map((state) => {
@@ -98,18 +160,36 @@ export function Counters({
 
       {/* Live Search Input */}
       <div className="panel-search">
-        <input
-          type="search"
-          className="panel-search__input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          aria-label={t.searchPlaceholder}
-        />
+        <div className="panel-search__field">
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="panel-search__input"
+            value={query}
+            onFocus={onSearchFocus}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder}
+          />
+          {query && (
+            <button
+              type="button"
+              className="panel-search__inline-clear"
+              aria-label={t.clearSearch}
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+
         {(query || statusFilter !== 'all') && (
           <div className="panel-search__meta">
             <span>
-              {filteredItems.length} / {items.length - counts.existing}
+              {filteredItems.length} / {totalVisibleInScope}
             </span>
             <button
               type="button"
@@ -139,7 +219,7 @@ export function Counters({
                 <button
                   type="button"
                   className={`item-card ${isSelected ? 'item-card--selected' : ''}`}
-                  onClick={() => onSelectItem(item)}
+                  onClick={() => handleCardClick(item)}
                 >
                   <div className="item-card__top">
                     <span className="item-card__title">

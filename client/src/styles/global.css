@@ -1,3 +1,6 @@
+/* ==========================================================================
+   1. Base & Reset
+   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -8,7 +11,9 @@ html,
 body,
 #root {
   height: 100%;
+  height: 100dvh;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
@@ -18,8 +23,252 @@ body {
   font-size: var(--text-base);
 }
 
-/*----------------------------  */
-/* Floating State Indicator & Reset Button */
+/* ==========================================================================
+   2. App Shell & Desktop Header
+   ========================================================================== */
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  height: 100dvh;
+}
+
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  z-index: 20;
+}
+
+.app__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.5vw, var(--text-lg));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mobile-header-actions,
+.mobile-menu-backdrop,
+.panel__drag-zone {
+  display: none;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.control-group__label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lang-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lang-menu button,
+.button {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.lang-menu button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.ui-select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.ui-select:hover,
+.theme-toggle:hover,
+.lang-menu button:hover {
+  border-color: var(--accent);
+}
+
+.lang-menu button:focus-visible,
+.button:focus-visible,
+.ui-select:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ui-lang-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ui-lang-pill {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.ui-lang-pill:hover {
+  border-color: var(--accent);
+}
+
+.ui-lang-pill[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ui-lang-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. Theme Toggle & View Transitions
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body,
+.app__header,
+.panel,
+.ui-select,
+.theme-toggle,
+.lang-menu button,
+.counter-btn,
+.item-card,
+.map-hud {
+  transition:
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-subtle);
+}
+
+.theme-toggle:active {
+  transform: scale(0.97);
+}
+
+.theme-toggle__icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 220ms ease;
+}
+
+.theme-toggle[data-theme-state='dark'] .theme-icon--sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-toggle[data-theme-state='dark'] .theme-icon--moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+.theme-toggle[data-theme-state='light'] .theme-icon--sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+.theme-toggle[data-theme-state='light'] .theme-icon--moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* ==========================================================================
+   4. Main Workspace & Map Canvas
+   ========================================================================== */
+.app__body {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  min-height: 0;
+}
+
+.map {
+  position: relative;
+  min-height: 320px;
+}
+
+/* Two classes so this beats MapLibre's own ".maplibregl-map { position: relative }" */
+.map .map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
 .map-hud {
   position: absolute;
   top: 12px;
@@ -94,6 +343,9 @@ body {
 }
 
 .map-popup__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
   margin-bottom: 8px;
 }
 
@@ -108,6 +360,21 @@ body {
   color: var(--text);
 }
 
+.map-popup__chip {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.map-popup__stats {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
 .map-popup__link {
   display: inline-block;
   font-size: 12px;
@@ -119,170 +386,24 @@ body {
 .map-popup__link:hover {
   text-decoration: underline;
 }
-/* ------------------------------ */
-.app {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100%;
-}
-
-.app__header {
+.map-popup__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
 }
 
-.app__title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 500;
+.map-popup__link--primary {
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent);
 }
-
-.app__body {
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  min-height: 0;
-}
-
-@media (max-width: 760px) {
-  .app__body {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
-  }
-}
-
-.map {
-  position: relative;
-  min-height: 320px;
-}
-
-/* Two classes, so this beats MapLibre's own ".maplibregl-map { position: relative }" */
-.map .map__canvas {
-  position: absolute;
-  inset: 0;
-}
-
-.panel {
-  padding: var(--space-4);
-  border-left: 1px solid var(--line);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.panel h2 {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.counters li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: var(--space-2);
-}
-
-.lang-menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.lang-menu button,
-.button {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.lang-menu button[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-}
-
-.lang-menu button:focus-visible,
-.button:focus-visible {
-  outline: 2px solid var(--state-closed);
-  outline-offset: 2px;
-}
-
-.header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.control-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.control-group__label {
-  font-size: var(--text-sm);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.ui-select,
-.theme-toggle {
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.ui-select:hover,
-.theme-toggle:hover,
-.lang-menu button:hover {
-  border-color: var(--accent);
-}
-
-.lang-menu button[aria-pressed='true'] {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-
-.app__body {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  min-height: 0;
-}
-
-@media (max-width: 760px) {
-  .app__body {
-    grid-template-columns: 1fr;
-    grid-template-rows: 52vh 1fr;
-  }
-}
-
+/* ==========================================================================
+   5. Side Panel, Counters, Search & Item Cards
+   ========================================================================== */
 .panel {
   padding: var(--space-3);
   border-left: 1px solid var(--line);
@@ -292,6 +413,13 @@ body {
   gap: var(--space-3);
   min-height: 0;
   overflow: hidden;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .panel__header {
@@ -314,7 +442,14 @@ body {
   flex: 1;
 }
 
-/* Interactive Status Filter Rows */
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: var(--space-2);
+}
+
 .counters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -354,6 +489,7 @@ body {
   border-color: var(--accent);
   background: var(--accent-subtle);
 }
+
 .counter-btn__label {
   display: flex;
   align-items: flex-start;
@@ -382,9 +518,15 @@ body {
   gap: 6px;
 }
 
+.panel-search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .panel-search__input {
   width: 100%;
-  padding: 8px 10px;
+  padding: 8px 30px 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--bg);
@@ -393,9 +535,36 @@ body {
   font-size: var(--text-sm);
 }
 
+.panel-search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .panel-search__input:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
+}
+
+.panel-search__inline-clear {
+  position: absolute;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.panel-search__inline-clear:hover {
+  color: var(--text);
+  background: var(--line);
 }
 
 .panel-search__meta {
@@ -514,113 +683,222 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Popup extra chips & stats */
-.map-popup__meta {
+.region-filter-banner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.map-popup__chip {
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 2px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  text-transform: capitalize;
-}
-
-.map-popup__stats {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-
-/* Smooth View Transition crossfade across the entire app + MapLibre canvas */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Fallback CSS color transitions for browsers without View Transitions */
-body,
-.app__header,
-.panel,
-.ui-select,
-.theme-toggle,
-.lang-menu button,
-.counter-btn,
-.item-card,
-.map-hud {
-  transition:
-    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Modern Theme Toggle Button & Rotational SVG Swap */
-.theme-toggle {
-  display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-elevated);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  border-color: var(--accent);
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
   background: var(--accent-subtle);
+  color: var(--text);
+  font-size: 12.5px;
+  flex-shrink: 0;
 }
 
-.theme-toggle:active {
-  transform: scale(0.97);
+.region-filter-banner__label {
+  color: var(--muted);
 }
 
-.theme-toggle__icon {
-  position: relative;
-  width: 16px;
-  height: 16px;
+.region-filter-banner__clear {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.theme-icon {
-  position: absolute;
-  inset: 0;
-  transition:
-    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 220ms ease;
+.region-filter-banner__clear:hover {
+  background: var(--surface);
 }
 
-/* In dark mode: show rotating sun, hide moon */
-.theme-toggle[data-theme-state='dark'] .theme-icon--sun {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
+/* ==========================================================================
+   6. Mobile Overrides (Must Remain at Bottom of File)
+   ========================================================================== */
+@media (max-width: 760px) {
+  .app__header {
+    position: relative;
+    padding: 8px 12px;
+    flex-wrap: nowrap;
+    z-index: 30;
+  }
 
-.theme-toggle[data-theme-state='dark'] .theme-icon--moon {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.5);
-}
+  .app__title {
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-/* In light mode: hide sun, show rotating moon */
-.theme-toggle[data-theme-state='light'] .theme-icon--sun {
-  opacity: 0;
-  transform: rotate(90deg) scale(0.5);
-}
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
 
-.theme-toggle[data-theme-state='light'] .theme-icon--moon {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
+  .mobile-edition-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--accent-subtle);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-elevated);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    z-index: 25;
+  }
+
+  /* Slide-down floating menu drawer */
+  .app__header .header-controls {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    z-index: 30;
+  }
+
+  .app__header .header-controls.header-controls--open {
+    display: flex;
+  }
+
+  .control-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .lang-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .ui-select,
+  .theme-toggle {
+    width: 100%;
+    justify-content: center;
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+
+  /* Full-bleed Map behind Draggable Bottom Sheet */
+  .app__body {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app__body .map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Keep MapLibre zoom buttons visible above the sheet peek height */
+  .maplibregl-ctrl-bottom-right {
+    bottom: 24dvh !important;
+  }
+
+  .panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--sheet-height, 52dvh);
+    max-height: calc(100dvh - 52px);
+    border-left: none;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+    padding: 0 12px 12px;
+    gap: 8px;
+    z-index: 15;
+    transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .panel--dragging {
+    transition: none;
+  }
+
+  .panel__drag-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 6px;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+
+  .panel__drag-pill {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .panel-search__input {
+    font-size: 16px;
+    padding: 7px 34px 7px 10px;
+  }
+
+  .counters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .counter-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .item-list {
+    flex: 1 1 auto;
+    min-height: 110px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }

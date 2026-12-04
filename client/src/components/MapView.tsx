@@ -6,69 +6,27 @@ import {
   type ExpressionSpecification,
   type GeoJSONSource,
   type LngLatBoundsLike,
+  type PaddingOptions,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, Geometry, Point } from 'geojson';
 import type { GapItem, Lang } from '@gapmap/shared';
-import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
-// import type { ThemeMode } from './LanguageMenu';
+import {
+  MAP_PALETTES,
+  STATE_COLORS_BY_THEME,
+  type ThemeMode,
+} from '../lib/colors';
 import '../lib/maplibreSetup';
 
+// Tight bounds around Nigeria + generous panning leash for mobile
 const NIGERIA_BOUNDS: [number, number, number, number] = [2.6, 4.2, 14.7, 13.9];
 const MAX_PAN_BOUNDS: [number, number, number, number] = [-1.0, 1.0, 18.5, 17.5];
+const MOBILE_BREAKPOINT_PX = 760;
 
 const ITEMS_SOURCE_ID = 'items';
 const STATES_SOURCE_ID = 'nigeria-states';
 const BORDER_SOURCE_ID = 'nigeria-border';
 
-// const MAP_PALETTES: Record<
-//   ThemeMode,
-//   {
-//     canvasBg: string;
-//     countryFill: string;
-//     stateStroke: string;
-//     stateHoverFill: string;
-//     stateHoverStroke: string;
-//     borderGlow: string;
-//     borderLine: string;
-//     dotStroke: string;
-//   }
-// > = {
-//   dark: {
-//     canvasBg: '#0e1116',
-//     countryFill: '#161b22',
-//     stateStroke: '#303843',
-//     stateHoverFill: '#1f2b3d',
-//     stateHoverStroke: '#58a6ff',
-//     borderGlow: 'rgba(88, 166, 255, 0.22)',
-//     borderLine: '#58a6ff',
-//     dotStroke: '#0e1116',
-//   },
-//   light: {
-//     canvasBg: '#f8f9fa',
-//     countryFill: '#ffffff',
-//     stateStroke: '#a2a9b1',
-//     stateHoverFill: '#eaf3ff',
-//     stateHoverStroke: '#3366cc',
-//     borderGlow: 'rgba(51, 102, 204, 0.18)',
-//     borderLine: '#2a4b8d',
-//     dotStroke: '#ffffff',
-//   },
-// };
-
-// const circleColor: ExpressionSpecification = [
-//   'match',
-//   ['get', 'state'],
-//   'open',
-//   STATE_COLORS.open,
-//   'closed',
-//   STATE_COLORS.closed,
-//   'confirmed',
-//   STATE_COLORS.confirmed,
-//   'removed',
-//   STATE_COLORS.removed,
-//   '#202122',
-// ];
 function getCircleColor(theme: ThemeMode): ExpressionSpecification {
   const colors = STATE_COLORS_BY_THEME[theme];
   return [
@@ -86,7 +44,19 @@ function getCircleColor(theme: ThemeMode): ExpressionSpecification {
   ];
 }
 
-function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Point> {
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function toGeoJson(
+  items: readonly GapItem[],
+  lang: Lang
+): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
     features: items.map((item) => ({
@@ -99,6 +69,7 @@ function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Poi
         region: item.region ?? '',
         sitelinks: item.sitelinks,
         state: item.state[lang],
+        lang,
       },
     })),
   };
@@ -106,7 +77,9 @@ function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Poi
 
 function getStateName(props: Record<string, unknown> | null | undefined): string {
   if (!props) return 'Unknown State';
-  return String(props.shapeName ?? props.NAME_1 ?? props.state ?? props.name ?? 'Unknown State');
+  return String(
+    props.shapeName ?? props.NAME_1 ?? props.state ?? props.name ?? 'Unknown State'
+  );
 }
 
 function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
@@ -136,16 +109,68 @@ function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
 }
 
 /**
- * Editable popup template — uses all fields from GapItem.
+ * Syncs canvas dimensions, clears accumulated camera padding, and clamps
+ * non-negative integer insets so MapLibre always has room to fit bounds.
  */
+function getSafePadding(
+  map: MapLibreMap,
+  sheetHeightVh: number,
+  extraTop = 40
+): PaddingOptions {
+  map.resize();
+
+  const canvas = map.getCanvas();
+  const width = canvas.clientWidth || window.innerWidth;
+  const height = canvas.clientHeight || window.innerHeight;
+  const isMobile = window.innerWidth <= MOBILE_BREAKPOINT_PX;
+
+  map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+
+  if (!isMobile) {
+    const padY = Math.max(0, Math.min(Math.round(extraTop), Math.floor(height * 0.2)));
+    const padX = Math.max(0, Math.min(32, Math.floor(width * 0.15)));
+    return { top: padY, bottom: Math.min(32, padY), left: padX, right: padX };
+  }
+
+  // Always reserve at least 140px of unobstructed canvas height
+  const maxVerticalPad = Math.max(0, height - 140);
+  const safeTop = Math.max(
+    0,
+    Math.min(Math.max(Math.round(extraTop), 56), Math.floor(maxVerticalPad * 0.3))
+  );
+  const desiredBottom = Math.round((window.innerHeight * sheetHeightVh) / 100) + 12;
+  const safeBottom = Math.max(
+    0,
+    Math.min(desiredBottom, Math.max(0, maxVerticalPad - safeTop))
+  );
+  const safeHorizontal = Math.max(0, Math.min(20, Math.floor(width * 0.1)));
+
+  return {
+    top: safeTop,
+    bottom: safeBottom,
+    left: safeHorizontal,
+    right: safeHorizontal,
+  };
+}
+
 function buildItemPopupHTML(props: Record<string, unknown>): string {
-  const label = String(props.label ?? 'Untitled');
-  const qid = String(props.qid ?? '');
-  const status = String(props.state ?? '');
-  const category = String(props.category ?? '');
-  const region = String(props.region ?? '');
+  const rawLabel = String(props.label ?? 'Untitled');
+  const rawQid = String(props.qid ?? '');
+  const rawLang = String(props.lang ?? 'en');
+
+  const label = escapeHtml(rawLabel);
+  const qid = escapeHtml(rawQid);
+  const status = escapeHtml(String(props.state ?? ''));
+  const category = escapeHtml(String(props.category ?? ''));
+  const region = escapeHtml(String(props.region ?? ''));
   const sitelinks = Number(props.sitelinks ?? 0);
-  const wikidataUrl = qid ? `https://www.wikidata.org/wiki/${encodeURIComponent(qid)}` : '';
+
+  const wikidataUrl = rawQid
+    ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}`
+    : '';
+  const wikipediaUrl = rawLabel
+    ? `https://${encodeURIComponent(rawLang)}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(rawLabel)}`
+    : '';
 
   return `
     <div class="map-popup">
@@ -164,13 +189,22 @@ function buildItemPopupHTML(props: Record<string, unknown>): string {
         <span><strong>${sitelinks}</strong> Wikidata sitelinks</span>
       </div>
 
-      ${
-        wikidataUrl
-          ? `<a class="map-popup__link" href="${wikidataUrl}" target="_blank" rel="noopener noreferrer">
-               Open on Wikidata ↗
-             </a>`
-          : ''
-      }
+      <div class="map-popup__actions">
+        ${
+          wikipediaUrl
+            ? `<a class="map-popup__link map-popup__link--primary" href="${wikipediaUrl}" target="_blank" rel="noopener noreferrer">
+                 ${escapeHtml(rawLang.toUpperCase())} Wikipedia ↗
+               </a>`
+            : ''
+        }
+        ${
+          wikidataUrl
+            ? `<a class="map-popup__link" href="${wikidataUrl}" target="_blank" rel="noopener noreferrer">
+                 Wikidata ↗
+               </a>`
+            : ''
+        }
+      </div>
     </div>
   `;
 }
@@ -178,30 +212,47 @@ function buildItemPopupHTML(props: Record<string, unknown>): string {
 interface Props {
   items: readonly GapItem[];
   lang: Lang;
-  theme: ThemeMode;
-  selectedItem: GapItem | null;
+  theme?: ThemeMode;
+  selectedItem?: GapItem | null;
   onSelectItem?: (item: GapItem | null) => void;
+  selectedRegion?: string | null;
+  onSelectRegion?: (region: string | null) => void;
   resetLabel?: string;
+  sheetHeightVh?: number;
 }
 
 export function MapView({
   items,
   lang,
-  theme,
-  selectedItem,
+  theme = 'dark',
+  selectedItem = null,
   onSelectItem,
+  selectedRegion = null,
+  onSelectRegion,
   resetLabel = 'Reset view',
+  sheetHeightVh = 52,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
+  const statesGeoJsonRef = useRef<FeatureCollection | null>(null);
+  const isPopupPinnedRef = useRef(false);
+  const selectedStateIdRef = useRef<string | number | null>(null);
+  const sheetHeightRef = useRef(sheetHeightVh);
+
   const [ready, setReady] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [zoomedState, setZoomedState] = useState<string | null>(null);
 
   useEffect(() => {
+    sheetHeightRef.current = sheetHeightVh;
+  }, [sheetHeightVh]);
+
+  // Initialize MapLibre once
+  useEffect(() => {
     if (!containerRef.current) return;
 
+    const abortController = new AbortController();
     const palette = MAP_PALETTES[theme];
 
     const map = new MapLibreMap({
@@ -218,7 +269,6 @@ export function MapView({
         ],
       },
       bounds: NIGERIA_BOUNDS,
-      fitBoundsOptions: { padding: 32 },
       maxBounds: MAX_PAN_BOUNDS,
       attributionControl: false,
     });
@@ -228,6 +278,7 @@ export function MapView({
     const itemPopup = new Popup({
       closeButton: true,
       closeOnClick: false,
+      anchor: 'bottom',
       maxWidth: '280px',
       offset: 12,
     });
@@ -235,7 +286,6 @@ export function MapView({
 
     let hoveredStateId: string | number | null = null;
     let activePinId: string | undefined = undefined;
-    let isPopupPinned = false;
     let closeTimer: number | null = null;
 
     const clearCloseTimer = () => {
@@ -247,13 +297,13 @@ export function MapView({
 
     const closePopup = () => {
       clearCloseTimer();
-      isPopupPinned = false;
+      isPopupPinnedRef.current = false;
       activePinId = undefined;
       itemPopup.remove();
     };
 
     const scheduleClose = () => {
-      if (isPopupPinned) return;
+      if (isPopupPinnedRef.current) return;
       clearCloseTimer();
       closeTimer = window.setTimeout(closePopup, 220);
     };
@@ -261,11 +311,11 @@ export function MapView({
     const openPinPopup = (
       coords: [number, number],
       props: Record<string, unknown>,
-      pin: boolean,
+      pin: boolean
     ) => {
       clearCloseTimer();
       itemPopup.setLngLat(coords).setHTML(buildItemPopupHTML(props)).addTo(map);
-      if (pin) isPopupPinned = true;
+      if (pin) isPopupPinnedRef.current = true;
 
       const popupEl = itemPopup.getElement();
       if (popupEl && !popupEl.dataset.hoverBound) {
@@ -276,7 +326,7 @@ export function MapView({
     };
 
     itemPopup.on('close', () => {
-      isPopupPinned = false;
+      isPopupPinnedRef.current = false;
       activePinId = undefined;
       onSelectItem?.(null);
     });
@@ -287,6 +337,18 @@ export function MapView({
         data: '/data/nigeria-states.geojson',
         generateId: true,
       });
+
+      // Cache full unclipped state polygons so clicking any state fits its complete boundary
+      fetch('/data/nigeria-states.geojson', { signal: abortController.signal })
+        .then((res) => res.json())
+        .then((geojson: FeatureCollection) => {
+          statesGeoJsonRef.current = geojson;
+          const src = map.getSource(STATES_SOURCE_ID) as GeoJSONSource | undefined;
+          src?.setData(geojson);
+        })
+        .catch(() => {
+          // Source already loads directly from URL if fetch is aborted or fails
+        });
 
       map.addSource(BORDER_SOURCE_ID, {
         type: 'geojson',
@@ -305,7 +367,11 @@ export function MapView({
         paint: {
           'fill-color': [
             'case',
-            ['boolean', ['feature-state', 'hover'], false],
+            [
+              'any',
+              ['boolean', ['feature-state', 'selected'], false],
+              ['boolean', ['feature-state', 'hover'], false],
+            ],
             palette.stateHoverFill,
             palette.countryFill,
           ],
@@ -320,11 +386,22 @@ export function MapView({
         paint: {
           'line-color': [
             'case',
-            ['boolean', ['feature-state', 'hover'], false],
+            [
+              'any',
+              ['boolean', ['feature-state', 'selected'], false],
+              ['boolean', ['feature-state', 'hover'], false],
+            ],
             palette.stateHoverStroke,
             palette.stateStroke,
           ],
-          'line-width': ['case', ['boolean', ['feature-state', 'hover'], false], 1.75, 0.85],
+          'line-width': [
+            'case',
+            ['boolean', ['feature-state', 'selected'], false],
+            2.25,
+            ['boolean', ['feature-state', 'hover'], false],
+            1.75,
+            0.85,
+          ],
         },
       });
 
@@ -364,7 +441,13 @@ export function MapView({
         },
       });
 
-      // State hover
+      // Fit initial view once canvas has its true measured dimensions
+      map.fitBounds(NIGERIA_BOUNDS, {
+        padding: getSafePadding(map, sheetHeightRef.current, 32),
+        duration: 0,
+      });
+
+      // State hover highlight
       map.on('mousemove', 'nigeria-states-fill', (e) => {
         const feature = e.features?.[0];
         if (!feature) return;
@@ -372,12 +455,18 @@ export function MapView({
         map.getCanvas().style.cursor = 'pointer';
 
         if (hoveredStateId !== null && hoveredStateId !== feature.id) {
-          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: false });
+          map.setFeatureState(
+            { source: STATES_SOURCE_ID, id: hoveredStateId },
+            { hover: false }
+          );
         }
 
         if (feature.id !== undefined) {
           hoveredStateId = feature.id;
-          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: true });
+          map.setFeatureState(
+            { source: STATES_SOURCE_ID, id: hoveredStateId },
+            { hover: true }
+          );
         }
 
         setHoveredState(getStateName(feature.properties));
@@ -386,24 +475,62 @@ export function MapView({
       map.on('mouseleave', 'nigeria-states-fill', () => {
         map.getCanvas().style.cursor = '';
         if (hoveredStateId !== null) {
-          map.setFeatureState({ source: STATES_SOURCE_ID, id: hoveredStateId }, { hover: false });
+          map.setFeatureState(
+            { source: STATES_SOURCE_ID, id: hoveredStateId },
+            { hover: false }
+          );
           hoveredStateId = null;
         }
         setHoveredState(null);
       });
 
-      // Click state to zoom
+      // Click state polygon -> zoom into full unclipped state AND filter side panel
       map.on('click', 'nigeria-states-fill', (e) => {
         const hitDots = map.queryRenderedFeatures(e.point, { layers: ['items-dots'] });
         if (hitDots.length > 0) return;
 
-        const feature = e.features?.[0] as Feature<Geometry> | undefined;
-        if (!feature) return;
+        const clickedFeature = e.features?.[0] as Feature<Geometry> | undefined;
+        if (!clickedFeature) return;
 
-        const bounds = getFeatureBounds(feature);
+        if (
+          selectedStateIdRef.current !== null &&
+          selectedStateIdRef.current !== clickedFeature.id
+        ) {
+          map.setFeatureState(
+            { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
+            { selected: false }
+          );
+        }
+
+        if (clickedFeature.id !== undefined) {
+          selectedStateIdRef.current = clickedFeature.id;
+          map.setFeatureState(
+            { source: STATES_SOURCE_ID, id: clickedFeature.id },
+            { selected: true }
+          );
+        }
+
+        const stateName = getStateName(clickedFeature.properties);
+        setZoomedState(stateName);
+        onSelectRegion?.(stateName);
+
+        const fullFeature =
+          statesGeoJsonRef.current?.features.find(
+            (f) => getStateName(f.properties) === stateName
+          ) ?? clickedFeature;
+
+        const bounds = getFeatureBounds(fullFeature);
         if (bounds) {
-          setZoomedState(getStateName(feature.properties));
-          map.fitBounds(bounds, { padding: 48, duration: 650, maxZoom: 9.5 });
+          const targetSheetVh =
+            window.innerWidth <= MOBILE_BREAKPOINT_PX && sheetHeightRef.current > 60
+              ? 52
+              : sheetHeightRef.current;
+
+          map.fitBounds(bounds, {
+            padding: getSafePadding(map, targetSheetVh, 48),
+            duration: 650,
+            maxZoom: 9.5,
+          });
         }
       });
 
@@ -413,7 +540,7 @@ export function MapView({
         if (!feature || feature.geometry.type !== 'Point') return;
 
         map.getCanvas().style.cursor = 'pointer';
-        if (isPopupPinned) return;
+        if (isPopupPinnedRef.current) return;
 
         const pinKey = String(feature.properties?.qid ?? feature.id ?? '');
         if (activePinId !== pinKey) {
@@ -421,7 +548,7 @@ export function MapView({
           openPinPopup(
             feature.geometry.coordinates.slice() as [number, number],
             feature.properties ?? {},
-            false,
+            false
           );
         } else {
           clearCloseTimer();
@@ -433,7 +560,7 @@ export function MapView({
         scheduleClose();
       });
 
-      // Click pin to lock popup open
+      // Click/tap pin to lock popup open
       map.on('click', 'items-dots', (e) => {
         const feature = e.features?.[0];
         if (!feature || feature.geometry.type !== 'Point') return;
@@ -442,14 +569,14 @@ export function MapView({
         openPinPopup(
           feature.geometry.coordinates.slice() as [number, number],
           feature.properties ?? {},
-          true,
+          true
         );
       });
 
-      // Click empty map to dismiss pinned popup
+      // Click empty map space to dismiss pinned popup
       map.on('click', (e) => {
         const hitDots = map.queryRenderedFeatures(e.point, { layers: ['items-dots'] });
-        if (hitDots.length === 0 && isPopupPinned) {
+        if (hitDots.length === 0 && isPopupPinnedRef.current) {
           closePopup();
         }
       });
@@ -457,8 +584,15 @@ export function MapView({
       setReady(true);
     });
 
+    const resizeObserver = new ResizeObserver(() => {
+      map.resize();
+    });
+    resizeObserver.observe(containerRef.current);
+
     mapRef.current = map;
     return () => {
+      abortController.abort();
+      resizeObserver.disconnect();
       clearCloseTimer();
       itemPopup.remove();
       map.remove();
@@ -468,32 +602,62 @@ export function MapView({
     };
   }, []);
 
-  // Update map layer colors dynamically when light/dark theme toggles
+  // Clear polygon selection highlight & zoom out when selectedRegion is cleared from the side panel
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || selectedRegion !== null) return;
+
+    if (selectedStateIdRef.current !== null) {
+      map.setFeatureState(
+        { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
+        { selected: false }
+      );
+      selectedStateIdRef.current = null;
+    }
+
+    if (!selectedItem && zoomedState !== null) {
+      setZoomedState(null);
+      map.fitBounds(NIGERIA_BOUNDS, {
+        padding: getSafePadding(map, sheetHeightRef.current, 32),
+        duration: 650,
+      });
+    }
+  }, [ready, selectedRegion]);
+
+  // Update map paint colors dynamically when light/dark theme toggles
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
 
     const palette = MAP_PALETTES[theme];
-    map.setPaintProperty('items-dots', 'circle-color', getCircleColor(theme));
     map.setPaintProperty('background', 'background-color', palette.canvasBg);
     map.setPaintProperty('nigeria-states-fill', 'fill-color', [
       'case',
-      ['boolean', ['feature-state', 'hover'], false],
+      [
+        'any',
+        ['boolean', ['feature-state', 'selected'], false],
+        ['boolean', ['feature-state', 'hover'], false],
+      ],
       palette.stateHoverFill,
       palette.countryFill,
     ]);
     map.setPaintProperty('nigeria-states-outline', 'line-color', [
       'case',
-      ['boolean', ['feature-state', 'hover'], false],
+      [
+        'any',
+        ['boolean', ['feature-state', 'selected'], false],
+        ['boolean', ['feature-state', 'hover'], false],
+      ],
       palette.stateHoverStroke,
       palette.stateStroke,
     ]);
     map.setPaintProperty('nigeria-border-glow', 'line-color', palette.borderGlow);
     map.setPaintProperty('nigeria-border-line', 'line-color', palette.borderLine);
+    map.setPaintProperty('items-dots', 'circle-color', getCircleColor(theme));
     map.setPaintProperty('items-dots', 'circle-stroke-color', palette.dotStroke);
   }, [ready, theme]);
 
-  // Push updated GeoJSON when items or Wikipedia language changes
+  // Push updated GeoJSON whenever items or Wikipedia edition changes
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -501,7 +665,7 @@ export function MapView({
     source?.setData(toGeoJson(items, lang));
   }, [ready, items, lang]);
 
-  // Fly to and open popup when an item is selected from the side panel
+  // Fly to selected item and keep it centered above the mobile bottom sheet
   useEffect(() => {
     const map = mapRef.current;
     const popup = popupRef.current;
@@ -509,11 +673,13 @@ export function MapView({
 
     const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
     setZoomedState(selectedItem.region ?? selectedItem.label);
+    isPopupPinnedRef.current = true;
 
     map.flyTo({
       center: coords,
       zoom: Math.max(map.getZoom(), 8.5),
-      duration: 750,
+      padding: getSafePadding(map, sheetHeightVh, 88),
+      duration: 700,
     });
 
     popup
@@ -526,27 +692,50 @@ export function MapView({
           region: selectedItem.region ?? '',
           sitelinks: selectedItem.sitelinks,
           state: selectedItem.state[lang],
-        }),
+          lang,
+        })
       )
       .addTo(map);
-  }, [ready, selectedItem, lang]);
+  }, [ready, selectedItem, lang, sheetHeightVh]);
 
   const handleResetView = () => {
     setZoomedState(null);
     onSelectItem?.(null);
+    onSelectRegion?.(null);
+    isPopupPinnedRef.current = false;
     popupRef.current?.remove();
-    mapRef.current?.fitBounds(NIGERIA_BOUNDS, { padding: 32, duration: 650 });
+
+    if (selectedStateIdRef.current !== null && mapRef.current) {
+      mapRef.current.setFeatureState(
+        { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
+        { selected: false }
+      );
+      selectedStateIdRef.current = null;
+    }
+
+    if (mapRef.current) {
+      mapRef.current.fitBounds(NIGERIA_BOUNDS, {
+        padding: getSafePadding(mapRef.current, sheetHeightRef.current, 32),
+        duration: 650,
+      });
+    }
   };
+
+  const activeHudLabel = hoveredState ?? selectedRegion ?? zoomedState;
 
   return (
     <div className="map">
       <div className="map__canvas" ref={containerRef} />
 
-      {(hoveredState || zoomedState) && (
+      {activeHudLabel && (
         <div className="map-hud">
-          <span className="map-hud__label">{hoveredState ?? zoomedState}</span>
-          {zoomedState && (
-            <button type="button" className="map-hud__reset" onClick={handleResetView}>
+          <span className="map-hud__label">{activeHudLabel}</span>
+          {(zoomedState || selectedRegion) && (
+            <button
+              type="button"
+              className="map-hud__reset"
+              onClick={handleResetView}
+            >
               {resetLabel}
             </button>
           )}

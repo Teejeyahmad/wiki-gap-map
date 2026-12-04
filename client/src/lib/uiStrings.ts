@@ -27,6 +27,8 @@ export const UI_STRINGS: Record<
     allItems: string;
     sitelinksLabel: string;
     states: Record<Exclude<GapState, 'existing'>, string>;
+    regionLabel: string;
+    clearRegion: string;
   }
 > = {
   en: {
@@ -49,6 +51,8 @@ export const UI_STRINGS: Record<
       confirmed: 'Confirmed after 7 days',
       removed: 'Removed',
     },
+    regionLabel: 'State',
+    clearRegion: 'Clear state filter'
   },
   ha: {
     appTitle: 'Taswirar giɓin Wikipedia ta Najeriya',
@@ -70,6 +74,8 @@ export const UI_STRINGS: Record<
       confirmed: 'An tabbatar bayan kwana 7',
       removed: 'An cire',
     },
+    regionLabel: 'Jiha',
+    clearRegion: 'Cire tacewar jiha',
   },
   yo: {
     appTitle: 'Máàpù àlàfo Wikipedia Nàìjíríà',
@@ -91,6 +97,8 @@ export const UI_STRINGS: Record<
       confirmed: 'Ìfìdí múlẹ̀ lẹ́yìn ọjọ́ 7',
       removed: 'Ti yọ kúrò',
     },
+    regionLabel: 'Ìpínlẹ̀',
+    clearRegion: 'Mú àlẹ̀mọ́ ìpínlẹ̀ kúrò',
   },
   ig: {
     appTitle: 'Maapụ oghere Wikipedia Naịjirịa',
@@ -112,6 +120,8 @@ export const UI_STRINGS: Record<
       confirmed: 'Ekwenyere (ụbọchị 7)',
       removed: 'Ewepụrụ',
     },
+    regionLabel: 'Steeti',
+    clearRegion: 'Wepụ nzacha steeti',
   },
   pcm: {
     appTitle: 'Naija Wikipedia gap map',
@@ -133,5 +143,7 @@ export const UI_STRINGS: Record<
       confirmed: 'Confirm after 7 days',
       removed: 'Removed',
     },
+    regionLabel: 'State',
+    clearRegion: 'Comot state filter',
   },
 };
