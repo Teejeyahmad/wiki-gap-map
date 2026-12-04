@@ -21,6 +21,7 @@ export function normalizeStateName(raw: string): string {
 
   if (
     cleaned === 'federal capital territory' ||
+    cleaned === 'abuja federal capital territory' ||
     cleaned === 'fct' ||
     cleaned === 'abuja' ||
     cleaned === 'fct abuja'

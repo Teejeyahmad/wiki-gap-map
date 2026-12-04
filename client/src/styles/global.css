@@ -164,6 +164,111 @@ body {
   outline-offset: 2px;
 }
 
+/* Wikimedia Vector-style Language Dropdown */
+.wiki-lang-dropdown {
+  position: relative;
+}
+
+.wiki-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.wiki-lang-trigger:hover,
+.wiki-lang-trigger[aria-expanded='true'] {
+  background: var(--accent-subtle);
+}
+
+.wiki-lang-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wiki-lang-trigger__icon {
+  flex-shrink: 0;
+}
+
+.wiki-lang-trigger__chevron {
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wiki-lang-trigger__chevron--open {
+  transform: rotate(180deg);
+}
+
+.wiki-lang-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  z-index: 40;
+}
+
+.wiki-lang-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wiki-lang-option:hover {
+  background: var(--surface-elevated);
+}
+
+.wiki-lang-option--selected {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.wiki-lang-option__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wiki-lang-option__code {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.wiki-lang-option--selected .wiki-lang-option__code {
+  color: var(--accent);
+}
+
 /* ==========================================================================
    3. Theme Toggle & View Transitions
    ========================================================================== */
@@ -900,5 +1005,24 @@ body,
     min-height: 110px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .wiki-lang-dropdown,
+  .wiki-lang-trigger {
+    width: 100%;
+  }
+
+  .wiki-lang-trigger {
+    justify-content: space-between;
+    border-color: var(--line);
+    background: var(--surface-elevated);
+    padding: 8px 12px;
+  }
+
+  .wiki-lang-popover {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+    box-shadow: none;
   }
 }

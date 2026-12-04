@@ -18,9 +18,10 @@ import {
 } from '../lib/colors';
 import '../lib/maplibreSetup';
 
-// Tight bounds around Nigeria + generous panning leash for mobile
+// Tight bounds around Nigeria + wide panning box so portrait mobile viewports can pan/zoom freely
 const NIGERIA_BOUNDS: [number, number, number, number] = [2.6, 4.2, 14.7, 13.9];
-const MAX_PAN_BOUNDS: [number, number, number, number] = [-1.0, 1.0, 18.5, 17.5];
+const MAX_PAN_BOUNDS: [number, number, number, number] = [-22.0, -22.0, 38.0, 38.0];
+const MIN_ZOOM = 3.5;
 const MOBILE_BREAKPOINT_PX = 760;
 
 const ITEMS_SOURCE_ID = 'items';
@@ -270,6 +271,7 @@ export function MapView({
       },
       bounds: NIGERIA_BOUNDS,
       maxBounds: MAX_PAN_BOUNDS,
+      minZoom: MIN_ZOOM,
       attributionControl: false,
     });
 
@@ -427,6 +429,20 @@ export function MapView({
         },
       });
 
+      // GPU-animated radar-pulse halo underneath active 'open' gaps
+      map.addLayer({
+        id: 'items-dots-pulse',
+        type: 'circle',
+        source: ITEMS_SOURCE_ID,
+        filter: ['==', ['get', 'state'], 'open'],
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
+          'circle-color': getCircleColor(theme),
+          'circle-opacity': 0.5,
+        },
+      });
+
+      // Solid interactive core dots
       map.addLayer({
         id: 'items-dots',
         type: 'circle',
@@ -630,6 +646,8 @@ export function MapView({
     if (!ready || !map) return;
 
     const palette = MAP_PALETTES[theme];
+    const dotColor = getCircleColor(theme);
+
     map.setPaintProperty('background', 'background-color', palette.canvasBg);
     map.setPaintProperty('nigeria-states-fill', 'fill-color', [
       'case',
@@ -653,9 +671,75 @@ export function MapView({
     ]);
     map.setPaintProperty('nigeria-border-glow', 'line-color', palette.borderGlow);
     map.setPaintProperty('nigeria-border-line', 'line-color', palette.borderLine);
-    map.setPaintProperty('items-dots', 'circle-color', getCircleColor(theme));
+    map.setPaintProperty('items-dots-pulse', 'circle-color', dotColor);
+    map.setPaintProperty('items-dots', 'circle-color', dotColor);
     map.setPaintProperty('items-dots', 'circle-stroke-color', palette.dotStroke);
   }, [ready, theme]);
+
+  // Efficient GPU-uniform pulse animation for active gap dots
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (prefersReducedMotion) {
+      map.setPaintProperty('items-dots-pulse', 'circle-opacity', 0);
+      return;
+    }
+
+    const CYCLE_MS = 2200;
+    let frameId: number | null = null;
+
+    const animate = (now: number) => {
+      const progress = (now % CYCLE_MS) / CYCLE_MS;
+      const eased = 1 - Math.pow(1 - progress, 2);
+
+      const radiusAtZoom5 = 4.5 + eased * 8.5;
+      const radiusAtZoom10 = 9.5 + eased * 13;
+      const opacity = Number((0.52 * (1 - eased)).toFixed(3));
+
+      if (map.getLayer('items-dots-pulse')) {
+        map.setPaintProperty('items-dots-pulse', 'circle-radius', [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          5,
+          radiusAtZoom5,
+          10,
+          radiusAtZoom10,
+        ]);
+        map.setPaintProperty('items-dots-pulse', 'circle-opacity', opacity);
+      }
+
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (frameId !== null) {
+          window.cancelAnimationFrame(frameId);
+          frameId = null;
+        }
+      } else if (frameId === null) {
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    if (!document.hidden) {
+      frameId = window.requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
+    };
+  }, [ready]);
 
   // Push updated GeoJSON whenever items or Wikipedia edition changes
   useEffect(() => {

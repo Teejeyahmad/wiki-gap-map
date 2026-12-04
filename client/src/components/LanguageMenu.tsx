@@ -1,11 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LANGS, LANGUAGE_NAMES, type Lang } from '@gapmap/shared';
 import type { ThemeMode } from '../lib/colors';
-import {
-  UI_LANGUAGE_LABELS,
-  UI_STRINGS,
-  type UiLang,
-} from '../lib/uiStrings';
+import { formatLanguageCount, UI_LANGUAGE_LABELS, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 
 interface Props {
   mapLang: Lang;
@@ -16,6 +12,8 @@ interface Props {
   onThemeToggle: () => void;
 }
 
+const UI_LANG_CODES = Object.keys(UI_LANGUAGE_LABELS) as UiLang[];
+
 export function LanguageMenu({
   mapLang,
   onMapLangChange,
@@ -25,8 +23,35 @@ export function LanguageMenu({
   onThemeToggle,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const t = UI_STRINGS[uiLang];
   const isDark = theme === 'dark';
+
+  // Close the Wikimedia language popover on outside click or Escape
+  useEffect(() => {
+    if (!langDropdownOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setLangDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLangDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [langDropdownOpen]);
 
   const handleThemeClick = () => {
     if (
@@ -34,8 +59,9 @@ export function LanguageMenu({
       'startViewTransition' in document &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      (document as Document & { startViewTransition: (cb: () => void) => void })
-        .startViewTransition(() => onThemeToggle());
+      (
+        document as Document & { startViewTransition: (cb: () => void) => void }
+      ).startViewTransition(() => onThemeToggle());
     } else {
       onThemeToggle();
     }
@@ -86,7 +112,10 @@ export function LanguageMenu({
       {menuOpen && (
         <div
           className="mobile-menu-backdrop"
-          onClick={() => setMenuOpen(false)}
+          onClick={() => {
+            setMenuOpen(false);
+            setLangDropdownOpen(false);
+          }}
           aria-hidden="true"
         />
       )}
@@ -101,11 +130,7 @@ export function LanguageMenu({
           <span className="control-group__label" id="map-lang-label">
             {t.mapLangLabel}
           </span>
-          <div
-            className="lang-menu"
-            role="group"
-            aria-labelledby="map-lang-label"
-          >
+          <div className="lang-menu" role="group" aria-labelledby="map-lang-label">
             {LANGS.map((lang) => (
               <button
                 key={lang}
@@ -122,30 +147,98 @@ export function LanguageMenu({
           </div>
         </div>
 
-        {/* 2. UI Text Language Pills (overflow-free on both desktop and mobile) */}
+        {/* 2. Wikimedia Vector-style UI Language Switcher */}
         <div className="control-group">
           <span className="control-group__label" id="ui-lang-label">
             {t.uiLangLabel}
           </span>
-          <div
-            className="ui-lang-pills"
-            role="group"
-            aria-labelledby="ui-lang-label"
-          >
-            {(Object.keys(UI_LANGUAGE_LABELS) as UiLang[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                className="ui-lang-pill"
-                aria-pressed={code === uiLang}
-                onClick={() => {
-                  onUiLangChange(code);
-                  setMenuOpen(false);
-                }}
+
+          <div className="wiki-lang-dropdown" ref={dropdownRef}>
+            <button
+              type="button"
+              className="wiki-lang-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={langDropdownOpen}
+              aria-labelledby="ui-lang-label"
+              onClick={() => setLangDropdownOpen((prev) => !prev)}
+            >
+              {/* Wikimedia Codex '文A' Language Icon */}
+              <svg
+                className="wiki-lang-trigger__icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                {UI_LANGUAGE_LABELS[code]}
-              </button>
-            ))}
+                <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7 1.62-4.33L19.12 17h-3.24z" />
+              </svg>
+
+              <span className="wiki-lang-trigger__text">
+                {formatLanguageCount(uiLang, UI_LANG_CODES.length)}
+              </span>
+
+              {/* Downward Chevron */}
+              <svg
+                className={`wiki-lang-trigger__chevron ${
+                  langDropdownOpen ? 'wiki-lang-trigger__chevron--open' : ''
+                }`}
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            {langDropdownOpen && (
+              <ul className="wiki-lang-popover" role="listbox" aria-label={t.uiLangLabel}>
+                {UI_LANG_CODES.map((code) => {
+                  const isSelected = code === uiLang;
+                  return (
+                    <li key={code} role="option" aria-selected={isSelected}>
+                      <button
+                        type="button"
+                        className={`wiki-lang-option ${
+                          isSelected ? 'wiki-lang-option--selected' : ''
+                        }`}
+                        onClick={() => {
+                          onUiLangChange(code);
+                          setLangDropdownOpen(false);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        <span className="wiki-lang-option__name">{UI_LANGUAGE_LABELS[code]}</span>
+                        <span className="wiki-lang-option__right">
+                          <span className="wiki-lang-option__code">{code.toUpperCase()}</span>
+                          {isSelected && (
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </div>
 
@@ -186,9 +279,7 @@ export function LanguageMenu({
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
             </svg>
           </span>
-          <span className="theme-toggle__text">
-            {isDark ? t.themeToLight : t.themeToDark}
-          </span>
+          <span className="theme-toggle__text">{isDark ? t.themeToLight : t.themeToDark}</span>
         </button>
       </div>
     </>

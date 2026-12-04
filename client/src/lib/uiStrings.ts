@@ -52,7 +52,7 @@ export const UI_STRINGS: Record<
       removed: 'Removed',
     },
     regionLabel: 'State',
-    clearRegion: 'Clear state filter'
+    clearRegion: 'Clear state filter',
   },
   ha: {
     appTitle: 'Taswirar giɓin Wikipedia ta Najeriya',
@@ -125,7 +125,7 @@ export const UI_STRINGS: Record<
   },
   pcm: {
     appTitle: 'Naija Wikipedia gap map',
-    uiLangLabel: 'App language',
+    uiLangLabel: 'language',
     mapLangLabel: 'Wikipedia edition',
     themeToLight: 'Light mode',
     themeToDark: 'Dark mode',
@@ -147,3 +147,16 @@ export const UI_STRINGS: Record<
     clearRegion: 'Comot state filter',
   },
 };
+
+export function formatLanguageCount(uiLang: UiLang, count: number): string {
+  switch (uiLang) {
+    case 'ha':
+      return `Harsuna ${count}`;
+    case 'yo':
+      return `Èdè ${count}`;
+    case 'ig':
+      return `Asụsụ ${count}`;
+    default:
+      return `${count} languages`;
+  }
+}
