@@ -87,7 +87,7 @@ const STATE_PATTERN: readonly GapState[] = [
   'existing',
 ];
 
-function stateFor(index: number, langIndex: number): GapState {
+function stateFor(index: number, langIndex: number) {
   return STATE_PATTERN[(index * 3 + langIndex) % STATE_PATTERN.length];
 }
 

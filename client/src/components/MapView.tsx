@@ -358,11 +358,10 @@ export function MapView({
     map.on('load', () => {
       map.addSource(STATES_SOURCE_ID, {
         type: 'geojson',
-        data: '/data/nigeria-states.geojson',
+        data: { type: 'FeatureCollection', features: [] },
         generateId: true,
       });
 
-      // Cache full unclipped state polygons so clicking any state fits its complete boundary
       fetch('/data/nigeria-states.geojson', { signal: abortController.signal })
         .then((res) => res.json())
         .then((geojson: FeatureCollection) => {
@@ -370,9 +369,7 @@ export function MapView({
           const src = map.getSource(STATES_SOURCE_ID) as GeoJSONSource | undefined;
           src?.setData(geojson);
         })
-        .catch(() => {
-          // Source already loads directly from URL if fetch is aborted or fails
-        });
+        .catch(() => {});
 
       map.addSource(BORDER_SOURCE_ID, {
         type: 'geojson',
