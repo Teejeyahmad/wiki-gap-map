@@ -1,58 +1,54 @@
 import type { GapState } from '@gapmap/shared';
 
 export type ThemeMode = 'dark' | 'light';
-export type VisibleGapState = Exclude<GapState, 'existing'>;
 
-// MapLibre paints on a canvas and cannot read CSS variables, so the same
-// colours live here too. Keep this file and tokens.css in sync.
-export const STATE_COLORS_BY_THEME: Record<
-  ThemeMode,
-  Record<VisibleGapState, string>
-> = {
+export const STATE_COLORS_BY_THEME: Record<ThemeMode, Record<GapState, string>> = {
   dark: {
-    open: '#e5604f',
-    closed: '#4cc38a',
-    confirmed: '#2f9e6f',
-    removed: '#8b8d98',
+    open: '#f87171',      // Luminous coral-red gap beacon
+    closed: '#10b981',    // Vibrant emerald coverage
+    confirmed: '#3b82f6', // Wikimedia progressive blue
+    removed: '#94a3b8',
+    existing: '#10b981',
   },
   light: {
-    open: '#d73333',
-    closed: '#14866d',
-    confirmed: '#0e6552',
+    open: '#d73333',      // Official Wikimedia Codex red600
+    closed: '#14866d',    // Official Wikimedia Codex green600
+    confirmed: '#3366cc', // Official Wikimedia Codex blue600
     removed: '#72777d',
+    existing: '#14866d',
   },
 };
 
-export interface MapThemePalette {
+export interface MapPalette {
   canvasBg: string;
   countryFill: string;
-  stateStroke: string;
   stateHoverFill: string;
+  stateStroke: string;
   stateHoverStroke: string;
   borderGlow: string;
   borderLine: string;
   dotStroke: string;
 }
 
-export const MAP_PALETTES: Record<ThemeMode, MapThemePalette> = {
+export const MAP_PALETTES: Record<ThemeMode, MapPalette> = {
   dark: {
-    canvasBg: '#0e1116',
-    countryFill: '#161b22',
-    stateStroke: '#303843',
-    stateHoverFill: '#1f2b3d',
-    stateHoverStroke: '#58a6ff',
-    borderGlow: 'rgba(88, 166, 255, 0.22)',
-    borderLine: '#58a6ff',
-    dotStroke: '#0e1116',
+    canvasBg: '#070b14',
+    countryFill: '#111827',
+    stateHoverFill: '#1e293b',
+    stateStroke: 'rgba(148, 163, 184, 0.22)',
+    stateHoverStroke: '#60a5fa',
+    borderGlow: 'rgba(51, 102, 204, 0.28)',
+    borderLine: '#3b82f6',
+    dotStroke: '#070b14',
   },
   light: {
-    canvasBg: '#f8f9fa',
-    countryFill: '#ffffff',
-    stateStroke: '#a2a9b1',
-    stateHoverFill: '#eaf3ff',
+    canvasBg: '#eef2f6',        // Soft cartographic sea/backdrop
+    countryFill: '#ffffff',     // Crisp Wikimedia paper land fill
+    stateHoverFill: '#eaf3ff',  // Wikimedia Codex progressive blue tint
+    stateStroke: '#c8ccd1',     // Wikimedia Codex base70 border
     stateHoverStroke: '#3366cc',
-    borderGlow: 'rgba(51, 102, 204, 0.18)',
-    borderLine: '#2a4b8d',
+    borderGlow: 'rgba(51, 102, 204, 0.16)',
+    borderLine: '#3366cc',
     dotStroke: '#ffffff',
   },
 };

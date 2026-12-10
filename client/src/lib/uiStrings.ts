@@ -10,6 +10,9 @@ export const UI_LANGUAGE_LABELS: Record<UiLang, string> = {
 
 export interface UiStringSet {
   appTitle: string;
+  brandSubtitle: string;
+  splashTagline: string;
+  splashConnecting: string;
   mapLangLabel: string;
   uiLangLabel: string;
   themeToLight: string;
@@ -34,7 +37,10 @@ export interface UiStringSet {
 
 export const UI_STRINGS: Record<UiLang, UiStringSet> = {
   en: {
-    appTitle: 'Nigerian Wikipedia gap map',
+    appTitle: 'WikiNaija Atlas',
+    brandSubtitle: 'Nigerian Language Coverage · Live',
+    splashTagline: 'Mapping Nigeria’s knowledge gaps across Hausa, Yorùbá, Igbo & Pidgin',
+    splashConnecting: 'Connecting to Wikidata & Wikimedia EventStreams…',
     mapLangLabel: 'Wikipedia edition',
     uiLangLabel: 'Interface',
     themeToLight: 'Light mode',
@@ -57,7 +63,10 @@ export const UI_STRINGS: Record<UiLang, UiStringSet> = {
     },
   },
   ha: {
-    appTitle: 'Taswirar gibin Wikipedia na Najeriya',
+    appTitle: 'WikiNaija Atlas',
+    brandSubtitle: 'Taswirar Harsunan Najeriya · Kai Tsaye',
+    splashTagline: 'Taswirar gibin ilimin Najeriya a Hausa, Yorùbá, Igbo da Pidgin',
+    splashConnecting: 'Ana haɗawa da Wikidata da Wikimedia EventStreams…',
     mapLangLabel: 'Shafin Wikipedia',
     uiLangLabel: 'Harshen shafi',
     themeToLight: 'Hasken rana',
@@ -80,7 +89,10 @@ export const UI_STRINGS: Record<UiLang, UiStringSet> = {
     },
   },
   yo: {
-    appTitle: 'Máàpù àlàfo Wikipedia Nàìjíríà',
+    appTitle: 'WikiNaija Atlas',
+    brandSubtitle: 'Àkójọpọ̀ Èdè Nàìjíríà · Lọ́wọ́lọ́wọ́',
+    splashTagline: 'Ṣíṣe àwòrán àlàfo ìmọ̀ Nàìjíríà ní Hausa, Yorùbá, Igbo àti Pidgin',
+    splashConnecting: 'Ń so pọ̀ mọ́ Wikidata àti Wikimedia EventStreams…',
     mapLangLabel: 'Ẹ̀dà Wikipedia',
     uiLangLabel: 'Èdè ojú-òpó',
     themeToLight: 'Ìmọ́lẹ̀',
@@ -103,7 +115,10 @@ export const UI_STRINGS: Record<UiLang, UiStringSet> = {
     },
   },
   ig: {
-    appTitle: 'Maapụ oghere Wikipedia Naịjirịa',
+    appTitle: 'WikiNaija Atlas',
+    brandSubtitle: 'Mkpuchi Asụsụ Naịjirịa · N’oge Ugbu A',
+    splashTagline: 'Ịdepụta oghere amamihe Naịjirịa n’asụsụ Hausa, Yorùbá, Igbo na Pidgin',
+    splashConnecting: 'Na-ejikọta na Wikidata na Wikimedia EventStreams…',
     mapLangLabel: 'Mbipụta Wikipedia',
     uiLangLabel: 'Asụsụ ihu',
     themeToLight: 'Ọnọdụ ìhè',
@@ -126,7 +141,10 @@ export const UI_STRINGS: Record<UiLang, UiStringSet> = {
     },
   },
   pcm: {
-    appTitle: 'Naija Wikipedia gap map',
+    appTitle: 'WikiNaija Atlas',
+    brandSubtitle: 'Naija Language Coverage · Live',
+    splashTagline: 'Dey map Naija knowledge gap for Hausa, Yorùbá, Igbo & Pidgin',
+    splashConnecting: 'Dey connect to Wikidata & Wikimedia EventStreams…',
     mapLangLabel: 'Wikipedia edition',
     uiLangLabel: 'App language',
     themeToLight: 'Light mode',
@@ -149,6 +167,22 @@ export const UI_STRINGS: Record<UiLang, UiStringSet> = {
     },
   },
 };
+
+export function formatSplashLoaded(uiLang: UiLang, count: number): string {
+  const formatted = count.toLocaleString();
+  switch (uiLang) {
+    case 'ha':
+      return `An loda wurare ${formatted} a jihohi 36 da FCT`;
+    case 'yo':
+      return `A ti gbé ohun ${formatted} wọlé jákèjádò ìpínlẹ̀ 36 àti FCT`;
+    case 'ig':
+      return `Ebudatala ihe ${formatted} n’ofe steeti 36 na FCT`;
+    case 'pcm':
+      return `Don load ${formatted} places across 36 states & FCT`;
+    default:
+      return `Loaded ${formatted} entities across 36 states & FCT`;
+  }
+}
 
 export function formatLanguageCount(uiLang: UiLang, count: number): string {
   switch (uiLang) {

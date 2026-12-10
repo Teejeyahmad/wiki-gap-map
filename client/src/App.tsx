@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GapItem, Lang } from '@gapmap/shared';
+import { BrandLogo } from './components/BrandLogo';
 import { Counters } from './components/Counters';
 import { LanguageMenu } from './components/LanguageMenu';
+import { LoadingScreen } from './components/LoadingScreen';
 import { MapView } from './components/MapView';
 import { MOCK_ITEMS } from './data/mockItems';
 import { applyChange } from './lib/applyChange';
@@ -23,6 +25,8 @@ export default function App() {
     return localStorage.getItem('gapmap-theme') === 'light' ? 'light' : 'dark';
   });
   const [items, setItems] = useState<GapItem[]>(MOCK_ITEMS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLiveConnected, setIsLiveConnected] = useState(false);
   const [selectedQid, setSelectedQid] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
@@ -31,18 +35,25 @@ export default function App() {
   const [dragHeightVh, setDragHeightVh] = useState<number | null>(null);
   const dragStartRef = useRef<{ y: number; startVh: number } | null>(null);
 
-  // 1. Existing theme sync effect (KEEP THIS)
+  const t = UI_STRINGS[uiLang];
+
+  // Sync light/dark theme attribute and localStorage
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('gapmap-theme', theme);
   }, [theme]);
 
-  // 2. NEW: Hydrate initial items from backend + subscribe to live WebSocket updates
+  // Keep browser tab title translated
+  useEffect(() => {
+    document.title = `${t.appTitle} — ${t.brandSubtitle}`;
+  }, [t.appTitle, t.brandSubtitle]);
+
+  // Hydrate initial items from backend + subscribe to live WebSocket updates
   useEffect(() => {
     let disposed = false;
     let socket: WebSocket | null = null;
     let retryTimer: number | null = null;
-    let retryDelay = 1000;
+    let retryDelay = 1_000;
 
     fetch('/api/items')
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
@@ -52,22 +63,36 @@ export default function App() {
         }
       })
       .catch(() => {
-        // Keep MOCK_ITEMS fallback if backend server is not running yet
+        // Keep MOCK_ITEMS fallback if backend server is unreachable
+      })
+      .finally(() => {
+        if (!disposed) {
+          setIsLoading(false);
+        }
       });
 
     const connect = () => {
       if (disposed) return;
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
+      const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+      socket = ws;
 
-      socket.onopen = () => {
-        retryDelay = 1000;
+      ws.onopen = () => {
+        if (disposed) {
+          ws.close();
+          return;
+        }
+        retryDelay = 1_000;
+        setIsLiveConnected(true);
       };
 
-      socket.onmessage = (event) => {
+      ws.onmessage = (event) => {
+        if (disposed) return;
         try {
-          const msg = JSON.parse(event.data);
-          if (msg?.type === 'change') {
+          const msg = JSON.parse(String(event.data));
+          if (msg?.type === 'snapshot' && Array.isArray(msg.items)) {
+            setItems(msg.items);
+          } else if (msg?.type === 'change') {
             setItems((current) => applyChange(current, msg));
           }
         } catch {
@@ -75,25 +100,31 @@ export default function App() {
         }
       };
 
-      socket.onclose = () => {
+      ws.onclose = () => {
         if (disposed) return;
+        setIsLiveConnected(false);
         retryTimer = window.setTimeout(() => {
           retryDelay = Math.min(15_000, retryDelay * 2);
           connect();
         }, retryDelay);
       };
+
+      ws.onerror = () => {
+        // Browser triggers onclose immediately afterward
+      };
     };
 
-    connect();
+    const startTimer = window.setTimeout(connect, 0);
 
     return () => {
       disposed = true;
+      window.clearTimeout(startTimer);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
-      socket?.close();
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.close();
+      }
     };
   }, []);
-
-  const t = UI_STRINGS[uiLang];
 
   const selectedItem = selectedQid
     ? (items.find((item) => item.qid === selectedQid) ?? null)
@@ -101,24 +132,8 @@ export default function App() {
 
   const totalVisibleGaps = useMemo(
     () => items.filter((item) => item.state[lang] !== 'existing').length,
-    [items, lang]
+    [items, lang],
   );
-
-  // Optional local dev helper (keep or remove if using backend /api/demo/replay exclusively)
-  // function simulateClosedGap() {
-  //   const open = items.filter((item) => item.state[lang] === 'open');
-  //   const pick = open[Math.floor(Math.random() * open.length)];
-  //   if (!pick) return;
-  //   setItems((current) =>
-  //     applyChange(current, {
-  //       type: 'change',
-  //       qid: pick.qid,
-  //       lang,
-  //       state: 'closed',
-  //       at: new Date().toISOString(),
-  //     }),
-  //   );
-  // }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -144,8 +159,7 @@ export default function App() {
 
     const snaps: SheetSnap[] = ['peek', 'half', 'full'];
     const closest = snaps.reduce((best, candidate) =>
-      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) <
-      Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
+      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) < Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
         ? candidate
         : best,
     );
@@ -153,9 +167,7 @@ export default function App() {
   };
 
   const cycleSnap = () => {
-    setSheetSnap((prev) =>
-      prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half',
-    );
+    setSheetSnap((prev) => (prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half'));
   };
 
   const handleSelectItem = (item: GapItem | null) => {
@@ -169,17 +181,27 @@ export default function App() {
 
   return (
     <div className="app">
+      <LoadingScreen isLoading={isLoading} itemCount={items.length} uiLang={uiLang} />
+
       <header className="app__header">
-        <h1 className="app__title">{t.appTitle}</h1>
+        <div className="app__brand">
+          <BrandLogo size="sm" showSubtitle subtitle={t.brandSubtitle} />
+          <span
+            className={`live-pill ${isLiveConnected ? 'live-pill--online' : ''}`}
+            title={isLiveConnected ? 'Connected to Wikimedia EventStreams' : 'Reconnecting…'}
+          >
+            <span className="live-pill__dot" aria-hidden="true" />
+            <span>LIVE</span>
+          </span>
+        </div>
+
         <LanguageMenu
           mapLang={lang}
           onMapLangChange={setLang}
           uiLang={uiLang}
           onUiLangChange={setUiLang}
           theme={theme}
-          onThemeToggle={() =>
-            setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-          }
+          onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         />
       </header>
 
@@ -227,16 +249,6 @@ export default function App() {
               </h2>
               <span className="panel__total-badge">{totalVisibleGaps}</span>
             </div>
-{/* 
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                className="button button--sm"
-                onClick={simulateClosedGap}
-              >
-                {t.simulateClosed}
-              </button>
-            )} */}
           </div>
 
           <Counters
