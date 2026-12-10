@@ -3,7 +3,7 @@ import { ACTIVE_LANGS, WIKI_TARGETS, WIKIMEDIA_USER_AGENT } from '../config/wiki
 import { gapStore } from '../store/gapStore.js';
 import { normalizeNigerianRegion } from '../geo/nigeriaRegion.js';
 const SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
-const MAX_CONCURRENCY = 3;
+const MAX_CONCURRENCY = 1;
 const REQUEST_TIMEOUT_MS = 25_000;
 
 interface CategoryBucket {
@@ -15,15 +15,15 @@ interface CategoryBucket {
 
 // Targeted queries finish in ~1-2s each and map directly to frontend CATEGORY_LABELS keys
 const CATEGORY_BUCKETS: readonly CategoryBucket[] = [
-  { category: 'settlement', wikidataClass: 'wd:Q486972', minSitelinks: 3, limit: 350 },
-  { category: 'university', wikidataClass: 'wd:Q3918', minSitelinks: 2, limit: 150 },
+  { category: 'settlement', wikidataClass: 'wd:Q486972', minSitelinks: 3, limit: 250 },
+  { category: 'university', wikidataClass: 'wd:Q3918', minSitelinks: 2, limit: 250 },
   { category: 'hospital', wikidataClass: 'wd:Q16917', minSitelinks: 2, limit: 100 },
-  { category: 'river', wikidataClass: 'wd:Q4022', minSitelinks: 2, limit: 120 },
-  { category: 'museum', wikidataClass: 'wd:Q33506', minSitelinks: 2, limit: 80 },
-  { category: 'national park', wikidataClass: 'wd:Q46169', minSitelinks: 2, limit: 80 },
-  { category: 'airport', wikidataClass: 'wd:Q1248784', minSitelinks: 2, limit: 80 },
-  { category: 'stadium', wikidataClass: 'wd:Q483110', minSitelinks: 2, limit: 80 },
-  { category: 'landmark', wikidataClass: 'wd:Q570116', minSitelinks: 2, limit: 150 },
+  { category: 'river', wikidataClass: 'wd:Q4022', minSitelinks: 2, limit: 220 },
+  { category: 'museum', wikidataClass: 'wd:Q33506', minSitelinks: 2, limit: 180 },
+  { category: 'national park', wikidataClass: 'wd:Q46169', minSitelinks: 2, limit: 180 },
+  { category: 'airport', wikidataClass: 'wd:Q1248784', minSitelinks: 2, limit: 180 },
+  { category: 'stadium', wikidataClass: 'wd:Q483110', minSitelinks: 2, limit: 180 },
+  { category: 'landmark', wikidataClass: 'wd:Q570116', minSitelinks: 2, limit: 250 },
 ];
 
 interface SparqlBinding {
@@ -66,13 +66,23 @@ function buildSparqlQuery(bucket: CategoryBucket): string {
     ' || ',
   );
 
+  // const articleSelects = ACTIVE_LANGS.map(
+  //   (lang) => `(SAMPLE(?article_${lang}) AS ?has_${lang})`,
+  // ).join(' ');
+
+  // return `
+  //   SELECT ?item ?label ?lat ?lng ?sitelinks (SAMPLE(?adminName) AS ?regionLabel) ${articleSelects}
+  //   WHERE {
   const articleSelects = ACTIVE_LANGS.map(
-    (lang) => `(SAMPLE(?article_${lang}) AS ?has_${lang})`,
+    (lang) => `(SAMPLE(?article_${lang}) AS ?url_${lang})`,
   ).join(' ');
 
   return `
-    SELECT ?item ?label ?lat ?lng ?sitelinks (SAMPLE(?adminName) AS ?regionLabel) ${articleSelects}
-    WHERE {
+  SELECT ?item ?label ?lat ?lng ?sitelinks
+         (SAMPLE(?adminName) AS ?regionLabel)
+         (SAMPLE(?enArticle) AS ?enUrl)
+         ${articleSelects}
+  WHERE {
       ?item wdt:P17 wd:Q1033 ;
             wdt:P31/wdt:P279* ${bucket.wikidataClass} ;
             rdfs:label ?label ;
@@ -141,11 +151,15 @@ async function queryBucketWithRetry(bucket: CategoryBucket, attempts = 2): Promi
           continue;
         }
 
+        const urls: Partial<Record<Lang, string>> = {};
         const state = Object.fromEntries(
-          ACTIVE_LANGS.map((lang): [Lang, GapState] => [
-            lang,
-            row[`has_${lang}`]?.value ? 'existing' : 'open',
-          ]),
+          ACTIVE_LANGS.map((lang): [Lang, GapState] => {
+            const articleUrl = row[`url_${lang}`]?.value;
+            if (articleUrl) {
+              urls[lang] = articleUrl;
+            }
+            return [lang, articleUrl ? 'closed' : 'open'];
+          }),
         ) as Record<Lang, GapState>;
 
         items.push({
@@ -156,6 +170,8 @@ async function queryBucketWithRetry(bucket: CategoryBucket, attempts = 2): Promi
           lng,
           region: normalizeNigerianRegion(row.regionLabel?.value, lat, lng),
           sitelinks,
+          enUrl: row.enUrl?.value,
+          urls,
           state,
         });
       }

@@ -105,20 +105,20 @@ export default function App() {
   );
 
   // Optional local dev helper (keep or remove if using backend /api/demo/replay exclusively)
-  function simulateClosedGap() {
-    const open = items.filter((item) => item.state[lang] === 'open');
-    const pick = open[Math.floor(Math.random() * open.length)];
-    if (!pick) return;
-    setItems((current) =>
-      applyChange(current, {
-        type: 'change',
-        qid: pick.qid,
-        lang,
-        state: 'closed',
-        at: new Date().toISOString(),
-      }),
-    );
-  }
+  // function simulateClosedGap() {
+  //   const open = items.filter((item) => item.state[lang] === 'open');
+  //   const pick = open[Math.floor(Math.random() * open.length)];
+  //   if (!pick) return;
+  //   setItems((current) =>
+  //     applyChange(current, {
+  //       type: 'change',
+  //       qid: pick.qid,
+  //       lang,
+  //       state: 'closed',
+  //       at: new Date().toISOString(),
+  //     }),
+  //   );
+  // }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -227,7 +227,7 @@ export default function App() {
               </h2>
               <span className="panel__total-badge">{totalVisibleGaps}</span>
             </div>
-
+{/* 
             {import.meta.env.DEV && (
               <button
                 type="button"
@@ -236,7 +236,7 @@ export default function App() {
               >
                 {t.simulateClosed}
               </button>
-            )}
+            )} */}
           </div>
 
           <Counters

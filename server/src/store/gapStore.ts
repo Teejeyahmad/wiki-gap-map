@@ -4,14 +4,21 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { GapItem, GapState, Lang } from '@gapmap/shared';
 
+// export interface GapChangeEvent {
+//   type: 'change';
+//   qid: string;
+//   lang: Lang;
+//   state: GapState;
+//   at: string;
+// }
 export interface GapChangeEvent {
   type: 'change';
   qid: string;
   lang: Lang;
   state: GapState;
-  at: string;
+  url?: string;
+  timestamp: string;
 }
-
 export interface StoredGapItem extends GapItem {
   closedAt?: Partial<Record<Lang, string>>;
   updatedAt: string;
@@ -21,6 +28,10 @@ interface PersistedFile {
   version: 1;
   savedAt: string;
   items: StoredGapItem[];
+}
+export interface TransitionOptions {
+  force?: boolean;
+  url?: string;
 }
 
 const ALLOWED_TRANSITIONS: Record<GapState, readonly GapState[]> = {
@@ -158,53 +169,54 @@ export class GapStore extends EventEmitter {
    * Single entry point for all state changes (live stream, 7-day sweep, or replay demo).
    * Emits a 'change' event only when a valid transition actually occurs.
    */
-
-  transition(
+transition(
     qid: string,
     lang: Lang,
     nextState: GapState,
-    options: { force?: boolean; at?: string } = {},
+    options?: TransitionOptions
   ): GapChangeEvent | null {
-    const existing = this.items.get(qid);
-    if (!existing) return null;
+    const item = this.items.get(qid);
+    if (!item) return null;
 
-    const currentState = existing.state[lang];
+    const currentState = item.state[lang];
     if (currentState === nextState) return null;
 
-    if (!options.force && !ALLOWED_TRANSITIONS[currentState].includes(nextState)) {
+    const allowed = ALLOWED_TRANSITIONS[currentState] ?? [];
+    if (!options?.force && !allowed.includes(nextState)) {
       return null;
     }
 
-    const at = options.at ?? new Date().toISOString();
-    const nextClosedAt = { ...(existing.closedAt ?? {}) };
+    const timestamp = new Date().toISOString();
+    item.state[lang] = nextState;
 
     if (nextState === 'closed') {
-      nextClosedAt[lang] = at;
+      item.closedAt = { ...item.closedAt, [lang]: timestamp };
+      if (options?.url) {
+        item.urls = { ...item.urls, [lang]: options.url };
+      }
     } else if (nextState === 'open') {
-      delete nextClosedAt[lang];
+      if (item.closedAt) {
+        const { [lang]: _removed, ...restClosed } = item.closedAt;
+        item.closedAt = restClosed;
+      }
+      if (item.urls) {
+        const { [lang]: _removedUrl, ...restUrls } = item.urls;
+        item.urls = restUrls;
+      }
+    } else if (options?.url) {
+      item.urls = { ...item.urls, [lang]: options.url };
     }
-
-    const updated: StoredGapItem = {
-      ...existing,
-      state: {
-        ...existing.state,
-        [lang]: nextState,
-      },
-      closedAt: nextClosedAt,
-      updatedAt: at,
-    };
-
-    this.items.set(qid, updated);
-    this.scheduleSave();
 
     const event: GapChangeEvent = {
       type: 'change',
       qid,
       lang,
       state: nextState,
-      at,
+      ...(item.urls?.[lang] ? { url: item.urls[lang] } : {}),
+      timestamp,
     };
 
+    this.scheduleSave();
     this.emit('change', event);
     return event;
   }

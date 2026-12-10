@@ -557,6 +557,22 @@ body,
   background: var(--accent-subtle);
   border: 1px solid var(--accent);
 }
+/* Unified shadow around both the popup card AND the downward-pointing arrow */
+.maplibregl-popup {
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.28))
+    drop-shadow(0 8px 20px rgba(15, 23, 42, 0.22));
+  will-change: transform;
+}
+
+/* Remove rectangular content box-shadow so there is no seam above the arrow */
+.maplibregl-popup-content {
+  box-shadow: none !important;
+}
+
+[data-theme='dark'] .maplibregl-popup,
+.theme-dark .maplibregl-popup {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+}
 /* ==========================================================================
    5. Side Panel, Counters, Search & Item Cards
    ========================================================================== */

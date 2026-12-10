@@ -23,10 +23,11 @@ async function main() {
   const loadedCount = await gapStore.load();
   if (loadedCount > 0) {
     console.log(`[store] loaded ${loadedCount} items from disk`);
-  } else {
-    const seeded = seedStarterItemsIfEmpty();
-    console.log(`[store] initialized with ${seeded} starter items`);
-  }
+  } 
+  // else {
+  //   const seeded = seedStarterItemsIfEmpty();
+  //   console.log(`[store] initialized with ${seeded} starter items`);
+  // }
 
   // 2. Initialize HTTP server + WebSocket broadcaster
   const app = express();
@@ -34,6 +35,33 @@ async function main() {
 
   const httpServer = createServer(app);
   const broadcaster = attachBroadcaster(httpServer);
+
+
+  if (process.env.ENABLE_TEST_WIKI === 'true') {
+  app.post('/api/demo/seed-qid', (req, res) => {
+    const { qid, label = 'Test Gap Item', lat = 9.0765, lng = 7.3986 } = req.body ?? {};
+    if (typeof qid !== 'string' || !/^Q\d+$/i.test(qid)) {
+      res.status(400).json({ error: 'Provide a valid QID like Q12345' });
+      return;
+    }
+
+    const normalizedQid = qid.toUpperCase();
+    gapStore.upsertBatch([
+      {
+        qid: normalizedQid,
+        label: String(label),
+        category: 'hospital',
+        lat: Number(lat),
+        lng: Number(lng),
+        region: 'FCT',
+        sitelinks: 1,
+        state: { ha: 'open', yo: 'open', ig: 'open', pcm: 'open' },
+      },
+    ]);
+
+    res.json({ seeded: normalizedQid, storeSize: gapStore.size });
+  });
+}
 
   // 3. Core API endpoints
   app.get('/api/health', (_req, res) => {
@@ -43,8 +71,8 @@ async function main() {
       wsClients: broadcaster.getClientCount(),
       activeLangs: ACTIVE_LANGS,
       replaying: replayController.isRunning,
-      liveStreamConnected: liveStreamWorker.isConnected,
-      pendingQidRetries: liveStreamWorker.pendingRetryCount,
+      // liveStreamConnected: liveStreamWorker.isConnected,
+      // pendingQidRetries: liveStreamWorker.pendingRetryCount,
     });
   });
 

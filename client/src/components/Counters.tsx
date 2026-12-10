@@ -1,14 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GapItem, GapState, Lang } from '@gapmap/shared';
 import { UI_STRINGS, formatCategory, type UiLang } from '../lib/uiStrings';
-// import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 
 type VisibleState = Exclude<GapState, 'existing'>;
 
 const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
 
 // Normalizes state names across GeoJSON sources (e.g., "Lagos State" -> "lagos", "Federal Capital Territory" -> "fct")
-export function normalizeStateName(raw: string): string {
+export function normalizeStateName(raw?: string | null): string {
+  if (!raw) return '';
+
   const cleaned = raw
     .trim()
     .toLowerCase()
@@ -59,7 +60,7 @@ export function Counters({
     if (!selectedRegion) return items;
     const target = normalizeStateName(selectedRegion);
     return items.filter(
-      (item) => item.region !== null && normalizeStateName(item.region) === target,
+      (item) => Boolean(item.region) && normalizeStateName(item.region) === target,
     );
   }, [items, selectedRegion]);
 
@@ -103,7 +104,7 @@ export function Counters({
 
   const handleCardClick = (item: GapItem) => {
     searchInputRef.current?.blur();
-    onSelectItem(item);
+    onSelectItem({ ...item });
   };
 
   const totalVisibleInScope = regionScopedItems.length - counts.existing;

@@ -10,9 +10,10 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, Geometry, Point } from 'geojson';
-import type { GapItem, Lang } from '@gapmap/shared';
+import { LANGS, type GapItem, type GapState, type Lang } from '@gapmap/shared';
 import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
 import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
+import { getEditButtonUrl, getEnglishArticleUrl, getTargetArticleUrl } from '../utils/wikiLinks';
 import '../lib/maplibreSetup';
 
 // Tight bounds around Nigeria + wide panning box so portrait mobile viewports can pan/zoom freely
@@ -24,6 +25,10 @@ const MOBILE_BREAKPOINT_PX = 760;
 const ITEMS_SOURCE_ID = 'items';
 const STATES_SOURCE_ID = 'nigeria-states';
 const BORDER_SOURCE_ID = 'nigeria-border';
+
+function isValidLang(value: string): value is Lang {
+  return LANGS.includes(value as Lang);
+}
 
 function getCircleColor(theme: ThemeMode): ExpressionSpecification {
   const colors = STATE_COLORS_BY_THEME[theme];
@@ -54,19 +59,23 @@ function escapeHtml(value: unknown): string {
 function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
-    features: items.map((item) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-      properties: {
-        qid: item.qid,
-        label: item.label,
-        category: item.category,
-        region: item.region ?? '',
-        sitelinks: item.sitelinks,
-        state: item.state[lang],
-        lang,
-      },
-    })),
+    features: items
+      .filter((item) => Number.isFinite(item.lng) && Number.isFinite(item.lat))
+      .map((item) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
+        properties: {
+          qid: item.qid,
+          label: item.label,
+          category: item.category,
+          region: item.region ?? '',
+          sitelinks: item.sitelinks,
+          state: item.state[lang],
+          enUrl: item.enUrl ?? '',
+          targetUrl: item.urls?.[lang] ?? '',
+          lang,
+        },
+      })),
   };
 }
 
@@ -102,18 +111,13 @@ function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
 }
 
 /**
- * Syncs canvas dimensions, clears accumulated camera padding, and clamps
- * non-negative integer insets so MapLibre always has room to fit bounds.
+ * Pure viewport padding calculator so MapLibre never interrupts camera transitions.
  */
 function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40): PaddingOptions {
-  map.resize();
-
   const canvas = map.getCanvas();
   const width = canvas.clientWidth || window.innerWidth;
   const height = canvas.clientHeight || window.innerHeight;
   const isMobile = window.innerWidth <= MOBILE_BREAKPOINT_PX;
-
-  map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
 
   if (!isMobile) {
     const padY = Math.max(0, Math.min(Math.round(extraTop), Math.floor(height * 0.2)));
@@ -144,9 +148,13 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
 
   const rawLabel = String(props.label ?? 'Untitled');
   const rawQid = String(props.qid ?? '');
-  const rawLang = String(props.lang ?? 'en');
+  const rawLang = String(props.lang ?? 'ha');
+  const activeLang: Lang = isValidLang(rawLang) ? rawLang : 'ha';
   const rawCategory = String(props.category ?? '');
-  const rawState = String(props.state ?? '');
+  const rawState = String(props.state ?? 'open');
+  const rawEnUrl = typeof props.enUrl === 'string' && props.enUrl ? props.enUrl : undefined;
+  const rawTargetUrl =
+    typeof props.targetUrl === 'string' && props.targetUrl ? props.targetUrl : undefined;
 
   const translatedStatus =
     rawState in strings.states ? strings.states[rawState as keyof typeof strings.states] : rawState;
@@ -160,13 +168,37 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
   const editLabel = escapeHtml(strings.editArticle ?? 'Edit');
   const sitelinksLabel = escapeHtml(strings.sitelinksLabel);
 
+  const itemState: GapState =
+    rawState === 'open' ||
+    rawState === 'closed' ||
+    rawState === 'confirmed' ||
+    rawState === 'removed' ||
+    rawState === 'existing'
+      ? rawState
+      : 'open';
+
+  const itemForLinks: GapItem = {
+    qid: rawQid,
+    label: rawLabel,
+    category: rawCategory,
+    lat: 0,
+    lng: 0,
+    sitelinks,
+    ...(rawEnUrl ? { enUrl: rawEnUrl } : {}),
+    ...(rawTargetUrl ? { urls: { [activeLang]: rawTargetUrl } } : {}),
+    state: {
+      ha: 'open',
+      yo: 'open',
+      ig: 'open',
+      pcm: 'open',
+      [activeLang]: itemState,
+    },
+  };
+
   const wikidataUrl = rawQid ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}` : '';
-  const wikipediaUrl = rawLabel
-    ? `https://${encodeURIComponent(rawLang)}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(rawLabel)}`
-    : '';
-  const wikipediaEditUrl = rawLabel
-    ? `https://${encodeURIComponent(rawLang)}.wikipedia.org/w/index.php?title=${encodeURIComponent(rawLabel)}&action=edit`
-    : '';
+  const wikipediaUrl = rawQid ? escapeHtml(getTargetArticleUrl(itemForLinks, activeLang)) : '';
+  const englishWikipediaUrl = rawQid ? escapeHtml(getEnglishArticleUrl(itemForLinks)) : '';
+  const wikipediaEditUrl = rawQid ? escapeHtml(getEditButtonUrl(itemForLinks, activeLang)) : '';
 
   return `
     <div class="map-popup">
@@ -179,7 +211,7 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
                  href="${wikipediaEditUrl}"
                  target="_blank"
                  rel="noopener noreferrer"
-                 title="${editLabel} on ${escapeHtml(rawLang.toUpperCase())} Wikipedia"
+                 title="${editLabel} on ${escapeHtml(activeLang.toUpperCase())} Wikipedia"
                >
                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
@@ -205,7 +237,14 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
         ${
           wikipediaUrl
             ? `<a class="map-popup__link map-popup__link--primary" href="${wikipediaUrl}" target="_blank" rel="noopener noreferrer">
-                 ${escapeHtml(rawLang.toUpperCase())} Wikipedia ↗
+                 ${escapeHtml(activeLang.toUpperCase())} Wikipedia ↗
+               </a>`
+            : ''
+        }
+        ${
+          englishWikipediaUrl
+            ? `<a class="map-popup__link" href="${englishWikipediaUrl}" target="_blank" rel="noopener noreferrer">
+                 EN Wikipedia ↗
                </a>`
             : ''
         }
@@ -255,6 +294,11 @@ export function MapView({
   const selectedStateIdRef = useRef<string | number | null>(null);
   const sheetHeightRef = useRef(sheetHeightVh);
   const uiLangRef = useRef<UiLang>(uiLang);
+  const langRef = useRef<Lang>(lang);
+  const itemsRef = useRef<readonly GapItem[]>(items);
+  const initialThemeRef = useRef<ThemeMode>(theme);
+  const onSelectItemRef = useRef(onSelectItem);
+  const onSelectRegionRef = useRef(onSelectRegion);
 
   const [ready, setReady] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
@@ -268,12 +312,29 @@ export function MapView({
     uiLangRef.current = uiLang;
   }, [uiLang]);
 
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  useEffect(() => {
+    onSelectItemRef.current = onSelectItem;
+  }, [onSelectItem]);
+
+  useEffect(() => {
+    onSelectRegionRef.current = onSelectRegion;
+  }, [onSelectRegion]);
+
   // Initialize MapLibre once
   useEffect(() => {
     if (!containerRef.current) return;
 
     const abortController = new AbortController();
-    const palette = MAP_PALETTES[theme];
+    const initialTheme = initialThemeRef.current;
+    const palette = MAP_PALETTES[initialTheme];
 
     const map = new MapLibreMap({
       container: containerRef.current,
@@ -299,6 +360,7 @@ export function MapView({
     const itemPopup = new Popup({
       closeButton: true,
       closeOnClick: false,
+      focusAfterOpen: false,
       anchor: 'bottom',
       maxWidth: '280px',
       offset: 12,
@@ -308,6 +370,7 @@ export function MapView({
     let hoveredStateId: string | number | null = null;
     let activePinId: string | undefined = undefined;
     let closeTimer: number | null = null;
+    let resizeTimer: number | null = null;
 
     const clearCloseTimer = () => {
       if (closeTimer !== null) {
@@ -352,7 +415,7 @@ export function MapView({
       isPopupPinnedRef.current = false;
       activePinId = undefined;
       activePopupPropsRef.current = null;
-      onSelectItem?.(null);
+      onSelectItemRef.current?.(null);
     });
 
     map.on('load', () => {
@@ -378,7 +441,7 @@ export function MapView({
 
       map.addSource(ITEMS_SOURCE_ID, {
         type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
+        data: toGeoJson(itemsRef.current, langRef.current),
       });
 
       map.addLayer({
@@ -456,7 +519,7 @@ export function MapView({
         filter: ['==', ['get', 'state'], 'open'],
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
-          'circle-color': getCircleColor(theme),
+          'circle-color': getCircleColor(initialTheme),
           'circle-opacity': 0.5,
         },
       });
@@ -469,7 +532,7 @@ export function MapView({
         filter: ['!=', ['get', 'state'], 'existing'],
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
-          'circle-color': getCircleColor(theme),
+          'circle-color': getCircleColor(initialTheme),
           'circle-opacity': 0.95,
           'circle-stroke-width': 1.5,
           'circle-stroke-color': palette.dotStroke,
@@ -491,6 +554,7 @@ export function MapView({
       });
 
       // Fit initial view once canvas has its true measured dimensions
+      map.resize();
       map.fitBounds(NIGERIA_BOUNDS, {
         padding: getSafePadding(map, sheetHeightRef.current, 32),
         duration: 0,
@@ -552,7 +616,7 @@ export function MapView({
 
         const stateName = getStateName(clickedFeature.properties);
         setZoomedState(stateName);
-        onSelectRegion?.(stateName);
+        onSelectRegionRef.current?.(stateName);
 
         const fullFeature =
           statesGeoJsonRef.current?.features.find(
@@ -624,8 +688,17 @@ export function MapView({
       setReady(true);
     });
 
+    // Debounce ResizeObserver and defer while camera is moving
     const resizeObserver = new ResizeObserver(() => {
-      map.resize();
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+      }
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        if (!map.isMoving()) {
+          map.resize();
+        }
+      }, 150);
     });
     resizeObserver.observe(containerRef.current);
 
@@ -633,6 +706,7 @@ export function MapView({
     return () => {
       abortController.abort();
       resizeObserver.disconnect();
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
       clearCloseTimer();
       itemPopup.remove();
       map.remove();
@@ -669,7 +743,7 @@ export function MapView({
         duration: 650,
       });
     }
-  }, [ready, selectedRegion]);
+  }, [ready, selectedRegion, selectedItem, zoomedState]);
 
   // Update map paint colors dynamically when light/dark theme toggles
   useEffect(() => {
@@ -708,7 +782,7 @@ export function MapView({
     map.setPaintProperty('items-dots-selected', 'circle-stroke-color', palette.borderLine);
   }, [ready, theme]);
 
-  // Efficient GPU-uniform pulse animation for active gap dots
+  // Pulse animation for active gap dots (pauses during camera movement)
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -724,14 +798,14 @@ export function MapView({
     let frameId: number | null = null;
 
     const animate = (now: number) => {
-      const progress = (now % CYCLE_MS) / CYCLE_MS;
-      const eased = 1 - Math.pow(1 - progress, 2);
+      if (!map.isMoving() && map.getLayer('items-dots-pulse')) {
+        const progress = (now % CYCLE_MS) / CYCLE_MS;
+        const eased = 1 - Math.pow(1 - progress, 2);
 
-      const radiusAtZoom5 = 4.5 + eased * 8.5;
-      const radiusAtZoom10 = 9.5 + eased * 13;
-      const opacity = Number((0.52 * (1 - eased)).toFixed(3));
+        const radiusAtZoom5 = 4.5 + eased * 8.5;
+        const radiusAtZoom10 = 9.5 + eased * 13;
+        const opacity = Number((0.52 * (1 - eased)).toFixed(3));
 
-      if (map.getLayer('items-dots-pulse')) {
         map.setPaintProperty('items-dots-pulse', 'circle-radius', [
           'interpolate',
           ['linear'],
@@ -779,12 +853,14 @@ export function MapView({
     source?.setData(toGeoJson(items, lang));
   }, [ready, items, lang]);
 
-  // Fly to selected item and keep it centered above the mobile bottom sheet
+  // Fly smoothly to selected item on every click (desktop & mobile)
   useEffect(() => {
     const map = mapRef.current;
     const popup = popupRef.current;
     if (!ready || !map || !popup || !selectedItem) return;
+    if (!Number.isFinite(selectedItem.lng) || !Number.isFinite(selectedItem.lat)) return;
 
+    const currentLang = langRef.current;
     const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
     const popupProps: Record<string, unknown> = {
       qid: selectedItem.qid,
@@ -792,23 +868,35 @@ export function MapView({
       category: selectedItem.category,
       region: selectedItem.region ?? '',
       sitelinks: selectedItem.sitelinks,
-      state: selectedItem.state[lang],
-      lang,
+      state: selectedItem.state[currentLang],
+      enUrl: selectedItem.enUrl ?? '',
+      targetUrl: selectedItem.urls?.[currentLang] ?? '',
+      lang: currentLang,
     };
 
     setZoomedState(selectedItem.region ?? selectedItem.label);
     isPopupPinnedRef.current = true;
     activePopupPropsRef.current = popupProps;
 
+    const targetSheetVh =
+      window.innerWidth <= MOBILE_BREAKPOINT_PX && sheetHeightRef.current > 60
+        ? 52
+        : sheetHeightRef.current;
+
     map.flyTo({
       center: coords,
-      zoom: Math.max(map.getZoom(), 8.5),
-      padding: getSafePadding(map, sheetHeightVh, 88),
-      duration: 700,
+      zoom: Math.max(map.getZoom(), 11.5),
+      speed: 1.5,
+      curve: 1.2,
+      padding: getSafePadding(map, targetSheetVh, 88),
+      essential: true,
     });
 
-    popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current)).addTo(map);
-  }, [ready, selectedItem, lang, sheetHeightVh]);
+    popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current));
+    if (!popup.isOpen()) {
+      popup.addTo(map);
+    }
+  }, [ready, selectedItem]);
 
   // Re-translate an already-open popup immediately when uiLang, lang, or items change
   useEffect(() => {
@@ -827,9 +915,15 @@ export function MapView({
           region: latestItem.region ?? '',
           sitelinks: latestItem.sitelinks,
           state: latestItem.state[lang],
+          enUrl: latestItem.enUrl ?? '',
+          targetUrl: latestItem.urls?.[lang] ?? '',
           lang,
         }
-      : { ...currentProps, lang };
+      : {
+          ...currentProps,
+          lang,
+          targetUrl: currentProps.lang === lang ? currentProps.targetUrl : '',
+        };
 
     activePopupPropsRef.current = nextProps;
     popup.setHTML(buildItemPopupHTML(nextProps, uiLang));
