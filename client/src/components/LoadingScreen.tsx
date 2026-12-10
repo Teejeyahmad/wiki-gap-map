@@ -8,34 +8,34 @@ interface LoadingScreenProps {
   uiLang?: UiLang;
 }
 
-export function LoadingScreen({
-  isLoading,
-  itemCount,
-  uiLang = 'en',
-}: LoadingScreenProps) {
-  const [minDelayDone, setMinDelayDone] = useState(false);
-  const [unmounted, setUnmounted] = useState(false);
-
+export function LoadingScreen({ isLoading, itemCount, uiLang = 'en' }: LoadingScreenProps) {
+  const [unmounted, setUnmounted] = useState(!isLoading);
   const t = UI_STRINGS[uiLang];
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinDelayDone(true), 900);
-    return () => window.clearTimeout(timer);
-  }, []);
+    if (isLoading) {
+      setUnmounted(false);
+      return;
+    }
 
-  const visible = isLoading || !minDelayDone;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  useEffect(() => {
-    if (visible) return;
-    const exitTimer = window.setTimeout(() => setUnmounted(true), 420);
+    if (prefersReducedMotion) {
+      setUnmounted(true);
+      return;
+    }
+
+    const exitTimer = window.setTimeout(() => setUnmounted(true), 220);
     return () => window.clearTimeout(exitTimer);
-  }, [visible]);
+  }, [isLoading]);
 
   if (unmounted) return null;
 
   return (
     <div
-      className={`splash-screen ${visible ? 'splash-screen--visible' : 'splash-screen--hidden'}`}
+      className={`splash-screen ${isLoading ? 'splash-screen--visible' : 'splash-screen--hidden'}`}
       role="status"
       aria-live="polite"
       aria-label={t.appTitle}
@@ -43,12 +43,20 @@ export function LoadingScreen({
       <div className="splash-screen__backdrop" />
 
       <div className="splash-screen__card">
-        <div className="splash-screen__pulse-ring" aria-hidden="true" />
+        <div className="splash-screen__plate-id" aria-hidden="true">
+          <span>NG-ATLAS</span>
+          <span>4°N–14°N · 3°E–15°E</span>
+        </div>
+
         <BrandLogo size="lg" />
 
         <p className="splash-screen__tagline">{t.splashTagline}</p>
 
-        <div className="splash-screen__progress" aria-hidden="true">
+        <div
+          className="splash-screen__progress"
+          role="progressbar"
+          aria-valuetext={t.splashConnecting}
+        >
           <div className="splash-screen__progress-bar" />
         </div>
 

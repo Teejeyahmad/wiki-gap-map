@@ -1,11 +1,22 @@
 import { useMemo, useRef, useState } from 'react';
 import type { GapItem, GapState, Lang } from '@gapmap/shared';
 import { UI_STRINGS, formatCategory, type UiLang } from '../lib/uiStrings';
+import {
+  GEOPOLITICAL_ZONES,
+  getGeopoliticalZone,
+  getZoneName,
+  normalizeStateName,
+  type GeopoliticalZoneCode,
+} from '../lib/nigerianZones';
+
+export { normalizeStateName };
 
 type VisibleState = Exclude<GapState, 'existing'>;
 type SortMode = 'sitelinks' | 'alpha';
 
 const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
+const EDITIONS: readonly Lang[] = ['ha', 'yo', 'ig', 'pcm'];
+const BLINDSPOT_MIN_SITELINKS = 15;
 
 const PANEL_MICROCOPY: Record<
   UiLang,
@@ -14,8 +25,12 @@ const PANEL_MICROCOPY: Record<
     coveredWord: string;
     topStatesTitle: string;
     allCategories: string;
+    allZones: string;
+    blindspotsLabel: string;
+    blindspotsHint: string;
     sortSitelinks: string;
     sortAlpha: string;
+    resetFilters: string;
   }
 > = {
   en: {
@@ -23,64 +38,68 @@ const PANEL_MICROCOPY: Record<
     coveredWord: 'covered',
     topStatesTitle: 'Top gap states',
     allCategories: 'All',
+    allZones: 'All NG',
+    blindspotsLabel: 'Blindspots 15+',
+    blindspotsHint: 'Entities in 15+ global Wikipedias missing here',
     sortSitelinks: 'Sitelinks ↓',
     sortAlpha: 'A–Z',
+    resetFilters: 'Reset all filters',
   },
   ha: {
     coverageLabel: 'Cikar shafi',
     coveredWord: 'an rufe',
     topStatesTitle: 'Jihohin da ke da gibi',
     allCategories: 'Duka',
+    allZones: 'Duka NG',
+    blindspotsLabel: 'Manyan gibi 15+',
+    blindspotsHint: 'Abubuwan da ke da shafi 15+ a duniya amma babu a nan',
     sortSitelinks: 'Hanyoyi ↓',
     sortAlpha: 'A–Z',
+    resetFilters: 'Sake saita tacewa',
   },
   yo: {
     coverageLabel: 'Ìbòrí',
     coveredWord: 'ti parí',
     topStatesTitle: 'Ìpínlẹ̀ tó ní àlàfo',
     allCategories: 'Gbogbo',
+    allZones: 'Gbogbo NG',
+    blindspotsLabel: 'Àlàfo ńlá 15+',
+    blindspotsHint: 'Àwọn àkọọ́lẹ̀ tó wà ní èdè 15+ àgbáyé tó kù níhìn-ín',
     sortSitelinks: 'Ìjápọ̀ ↓',
     sortAlpha: 'A–Z',
+    resetFilters: 'Tún àlẹ̀mọ́ ṣe',
   },
   ig: {
     coverageLabel: 'Mkpuchi',
     coveredWord: 'emechiri',
     topStatesTitle: 'Steeti nwere oghere',
     allCategories: 'Niile',
+    allZones: 'Niile NG',
+    blindspotsLabel: 'Oghere ukwu 15+',
+    blindspotsHint: 'Isiokwu dị n’asụsụ 15+ nke ụwa mana adịghị ebe a',
     sortSitelinks: 'Njikọ ↓',
     sortAlpha: 'A–Z',
+    resetFilters: 'Tọgharia nzacha',
   },
   pcm: {
     coverageLabel: 'Coverage',
     coveredWord: 'don cover',
     topStatesTitle: 'Top gap states',
     allCategories: 'All',
+    allZones: 'All NG',
+    blindspotsLabel: 'Blindspots 15+',
+    blindspotsHint: 'Topics wey get 15+ global Wiki pages but missing here',
     sortSitelinks: 'Sitelinks ↓',
     sortAlpha: 'A–Z',
+    resetFilters: 'Reset all filters',
   },
 };
 
-// Normalizes state names across GeoJSON sources (e.g., "Lagos State" -> "lagos", "Federal Capital Territory" -> "fct")
-export function normalizeStateName(raw?: string | null): string {
-  if (!raw) return '';
-
-  const cleaned = raw
-    .trim()
-    .toLowerCase()
-    .replace(/\s+state$/i, '')
-    .replace(/\s+/g, ' ');
-
-  if (
-    cleaned === 'federal capital territory' ||
-    cleaned === 'abuja federal capital territory' ||
-    cleaned === 'fct' ||
-    cleaned === 'abuja' ||
-    cleaned === 'fct abuja'
-  ) {
-    return 'fct';
-  }
-
-  return cleaned;
+function getEditionChipModifier(state: GapState): string {
+  if (state === 'existing' || state === 'closed') return 'covered';
+  if (state === 'confirmed') return 'confirmed';
+  if (state === 'open') return 'open';
+  return 'removed';
 }
 
 interface Props {
@@ -107,8 +126,10 @@ export function Counters({
   onSearchFocus,
 }: Props) {
   const [query, setQuery] = useState('');
+  const [zoneFilter, setZoneFilter] = useState<GeopoliticalZoneCode | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [blindspotsOnly, setBlindspotsOnly] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('sitelinks');
   const [showLeaderboard, setShowLeaderboard] = useState(false);
 
@@ -116,16 +137,43 @@ export function Counters({
   const t = UI_STRINGS[uiLang];
   const copy = PANEL_MICROCOPY[uiLang];
 
-  // Scope base items to the clicked state polygon if one is selected
-  const regionScopedItems = useMemo(() => {
-    if (!selectedRegion) return items;
-    const target = normalizeStateName(selectedRegion);
-    return items.filter(
-      (item) => Boolean(item.region) && normalizeStateName(item.region) === target,
-    );
-  }, [items, selectedRegion]);
+  // Open gap counts per Nigerian Geopolitical Zone (for the 6-zone bar)
+  const zoneOpenCounts = useMemo(() => {
+    const result: Record<GeopoliticalZoneCode, number> = {
+      NC: 0,
+      NE: 0,
+      NW: 0,
+      SE: 0,
+      SS: 0,
+      SW: 0,
+    };
 
-  // Counts automatically reflect the active state filter
+    for (const item of items) {
+      if (item.state[lang] !== 'open') continue;
+      const zone = getGeopoliticalZone(item.region);
+      if (zone) result[zone]++;
+    }
+
+    return result;
+  }, [items, lang]);
+
+  // Scope base items to clicked map state OR selected geopolitical zone
+  const regionScopedItems = useMemo(() => {
+    if (selectedRegion) {
+      const target = normalizeStateName(selectedRegion);
+      return items.filter(
+        (item) => Boolean(item.region) && normalizeStateName(item.region) === target,
+      );
+    }
+
+    if (zoneFilter !== 'all') {
+      return items.filter((item) => getGeopoliticalZone(item.region) === zoneFilter);
+    }
+
+    return items;
+  }, [items, selectedRegion, zoneFilter]);
+
+  // Counts automatically reflect the active state or geopolitical zone
   const counts = useMemo(() => {
     const result: Record<GapState, number> = {
       open: 0,
@@ -138,7 +186,18 @@ export function Counters({
     return result;
   }, [regionScopedItems, lang]);
 
-  // Coverage percentages for the slim segmented Wikimedia progress bar
+  // High-notability entities (15+ global sitelinks) still missing in active language
+  const blindspotCount = useMemo(() => {
+    let count = 0;
+    for (const item of regionScopedItems) {
+      if (item.state[lang] === 'open' && item.sitelinks >= BLINDSPOT_MIN_SITELINKS) {
+        count++;
+      }
+    }
+    return count;
+  }, [regionScopedItems, lang]);
+
+  // Coverage percentages for the segmented survey bar
   const coverageStats = useMemo(() => {
     const covered = counts.existing + counts.closed;
     const confirmed = counts.confirmed;
@@ -157,12 +216,16 @@ export function Counters({
     return { percent, coveredPct, confirmedPct, openPct };
   }, [counts]);
 
-  // Top 6 states ranked by open gaps in the active Wikipedia edition
+  // Top 6 states ranked by open gaps (scoped to active zone if selected)
   const topGapStates = useMemo(() => {
     const map = new Map<string, { label: string; open: number; total: number }>();
 
     for (const item of items) {
       if (!item.region) continue;
+      if (zoneFilter !== 'all' && getGeopoliticalZone(item.region) !== zoneFilter) {
+        continue;
+      }
+
       const key = normalizeStateName(item.region);
       if (!key) continue;
 
@@ -177,9 +240,9 @@ export function Counters({
       .filter((entry) => entry.open > 0)
       .sort((a, b) => b.open - a.open)
       .slice(0, 6);
-  }, [items, lang]);
+  }, [items, lang, zoneFilter]);
 
-  // Top categories available in the current region scope
+  // Top categories available in the current scope
   const topCategories = useMemo(() => {
     const freq = new Map<string, number>();
     for (const item of regionScopedItems) {
@@ -195,13 +258,12 @@ export function Counters({
       .map(([cat, count]) => ({ key: cat, count }));
   }, [regionScopedItems, lang]);
 
-  // Reset category filter if switching states removes that category
   const activeCategory =
     categoryFilter === 'all' || topCategories.some((c) => c.key === categoryFilter)
       ? categoryFilter
       : 'all';
 
-  // Filter by status, category, and search query, then sort
+  // Filter by status, blindspots, category, and search query, then sort
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
 
@@ -209,7 +271,12 @@ export function Counters({
       .filter((item) => {
         const itemState = item.state[lang];
         if (itemState === 'existing') return false;
-        if (statusFilter !== 'all' && itemState !== statusFilter) return false;
+        if (blindspotsOnly && (itemState !== 'open' || item.sitelinks < BLINDSPOT_MIN_SITELINKS)) {
+          return false;
+        }
+        if (!blindspotsOnly && statusFilter !== 'all' && itemState !== statusFilter) {
+          return false;
+        }
         if (activeCategory !== 'all' && item.category.trim().toLowerCase() !== activeCategory) {
           return false;
         }
@@ -225,10 +292,28 @@ export function Counters({
       .sort((a, b) =>
         sortMode === 'alpha' ? a.label.localeCompare(b.label) : b.sitelinks - a.sitelinks,
       );
-  }, [regionScopedItems, lang, query, statusFilter, activeCategory, sortMode]);
+  }, [regionScopedItems, lang, query, blindspotsOnly, statusFilter, activeCategory, sortMode]);
 
   const toggleFilter = (state: VisibleState) => {
+    setBlindspotsOnly(false);
     setStatusFilter((prev) => (prev === state ? 'all' : state));
+  };
+
+  const toggleBlindspots = () => {
+    setBlindspotsOnly((prev) => {
+      const next = !prev;
+      if (next) setStatusFilter('all');
+      return next;
+    });
+  };
+
+  const handleResetAll = () => {
+    setQuery('');
+    setZoneFilter('all');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setBlindspotsOnly(false);
+    if (selectedRegion) onClearRegion();
   };
 
   const handleCardClick = (item: GapItem) => {
@@ -237,7 +322,20 @@ export function Counters({
   };
 
   const totalVisibleInScope = regionScopedItems.length - counts.existing;
-  const hasActiveFilters = Boolean(query) || statusFilter !== 'all' || activeCategory !== 'all';
+  const activeScopeLabel = selectedRegion
+    ? selectedRegion
+    : zoneFilter !== 'all'
+      ? getZoneName(zoneFilter)
+      : copy.coverageLabel;
+
+  const selectedRegionZone = selectedRegion ? getGeopoliticalZone(selectedRegion) : null;
+
+  const hasActiveFilters =
+    Boolean(query) ||
+    statusFilter !== 'all' ||
+    activeCategory !== 'all' ||
+    blindspotsOnly ||
+    (!selectedRegion && zoneFilter !== 'all');
 
   return (
     <div className="panel-content">
@@ -245,9 +343,7 @@ export function Counters({
       <div className="coverage-strip">
         <div className="coverage-strip__top">
           <span className="coverage-strip__stat">
-            <span className="coverage-strip__scope">
-              {selectedRegion ? selectedRegion : copy.coverageLabel}:
-            </span>{' '}
+            <span className="coverage-strip__scope">{activeScopeLabel}:</span>{' '}
             <strong>{coverageStats.percent}%</strong> {copy.coveredWord}
           </span>
 
@@ -284,7 +380,7 @@ export function Counters({
         </div>
       </div>
 
-      {/* 2. Pinned Search Input + Sort Toggle (Always Visible at Top) */}
+      {/* 2. Pinned Search Input + Sort Toggle */}
       <div className="panel-search">
         <div className="panel-search__row">
           <div className="panel-search__field">
@@ -328,22 +424,14 @@ export function Counters({
             <span>
               {filteredItems.length} / {totalVisibleInScope}
             </span>
-            <button
-              type="button"
-              className="panel-search__clear"
-              onClick={() => {
-                setQuery('');
-                setStatusFilter('all');
-                setCategoryFilter('all');
-              }}
-            >
+            <button type="button" className="panel-search__clear" onClick={handleResetAll}>
               {t.clearSearch}
             </button>
           </div>
         )}
       </div>
 
-      {/* 3. Unified Scroll Area: Filters + Item List Move Smoothly Together */}
+      {/* 3. Unified Scroll Area: Zones, Status/Blindspot Filters & Cards */}
       <div className="panel-scroll-area">
         {/* Active State Polygon Filter Banner */}
         {selectedRegion && (
@@ -351,6 +439,9 @@ export function Counters({
             <span className="region-filter-banner__text">
               <span className="region-filter-banner__label">{t.regionLabel}:</span>{' '}
               <strong>{selectedRegion}</strong>
+              {selectedRegionZone && (
+                <span className="region-filter-banner__zone"> · {selectedRegionZone}</span>
+              )}
             </span>
             <button
               type="button"
@@ -361,6 +452,36 @@ export function Counters({
             >
               ×
             </button>
+          </div>
+        )}
+
+        {/* 6 Nigerian Geopolitical Zones Strip */}
+        {!selectedRegion && (
+          <div className="zone-strip" role="group" aria-label="Nigerian Geopolitical Zones">
+            <button
+              type="button"
+              className={`zone-chip ${zoneFilter === 'all' ? 'zone-chip--active' : ''}`}
+              aria-pressed={zoneFilter === 'all'}
+              onClick={() => setZoneFilter('all')}
+            >
+              {copy.allZones}
+            </button>
+            {GEOPOLITICAL_ZONES.map((zone) => {
+              const active = zoneFilter === zone.code;
+              return (
+                <button
+                  key={zone.code}
+                  type="button"
+                  className={`zone-chip ${active ? 'zone-chip--active' : ''}`}
+                  aria-pressed={active}
+                  title={zone.name}
+                  onClick={() => setZoneFilter((prev) => (prev === zone.code ? 'all' : zone.code))}
+                >
+                  <span className="zone-chip__code">{zone.code}</span>
+                  <span className="zone-chip__count">{zoneOpenCounts[zone.code]}</span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -385,10 +506,26 @@ export function Counters({
           </div>
         )}
 
-        {/* Single-Row Horizontal Status Filter Pills */}
+        {/* Single-Row Horizontal Status + Global Blindspots Pills */}
         <ul className="counters" role="list">
+          <li>
+            <button
+              type="button"
+              className={`counter-btn counter-btn--blindspot ${blindspotsOnly ? 'counter-btn--active' : ''}`}
+              aria-pressed={blindspotsOnly}
+              title={copy.blindspotsHint}
+              onClick={toggleBlindspots}
+            >
+              <span className="blindspot-marker" aria-hidden="true">
+                ◎
+              </span>
+              <span className="counter-btn__label">{copy.blindspotsLabel}</span>
+              <strong className="counter-btn__count">{blindspotCount}</strong>
+            </button>
+          </li>
+
           {STATE_KEYS.map((state) => {
-            const active = statusFilter === state;
+            const active = !blindspotsOnly && statusFilter === state;
             return (
               <li key={state}>
                 <button
@@ -432,14 +569,22 @@ export function Counters({
           </div>
         )}
 
-        {/* Interactive Item Cards */}
+        {/* Interactive Item Cards with 4-Edition Coverage Matrix */}
         <ul className="item-list" role="list">
           {filteredItems.length === 0 ? (
-            <li className="item-list__empty">{t.noResults}</li>
+            <li className="item-list__empty-card">
+              <p className="item-list__empty-text">{t.noResults}</p>
+              {hasActiveFilters && (
+                <button type="button" className="item-list__reset-btn" onClick={handleResetAll}>
+                  {copy.resetFilters}
+                </button>
+              )}
+            </li>
           ) : (
             filteredItems.map((item) => {
               const itemState = item.state[lang];
               const isSelected = selectedItem?.qid === item.qid;
+              const zone = getGeopoliticalZone(item.region);
 
               return (
                 <li key={item.qid}>
@@ -462,10 +607,38 @@ export function Counters({
                           {formatCategory(item.category, uiLang)}
                         </span>
                       )}
-                      {item.region && <span className="item-card__region">· {item.region}</span>}
+                      {item.region && (
+                        <span className="item-card__region">
+                          · {item.region}
+                          {zone ? ` (${zone})` : ''}
+                        </span>
+                      )}
                       <span className="item-card__sitelinks">
                         {item.sitelinks} {t.sitelinksLabel}
                       </span>
+                    </div>
+
+                    {/* 4-Edition Cross-Language Coverage Matrix */}
+                    <div
+                      className="edition-matrix"
+                      aria-label="Coverage across Nigerian Wikipedias"
+                    >
+                      {EDITIONS.map((ed) => {
+                        const edState = item.state[ed];
+                        const mod = getEditionChipModifier(edState);
+                        const isCurrent = ed === lang;
+
+                        return (
+                          <span
+                            key={ed}
+                            className={`edition-matrix__cell edition-matrix__cell--${mod} ${
+                              isCurrent ? 'edition-matrix__cell--current' : ''
+                            }`}
+                          >
+                            {ed.toUpperCase()}
+                          </span>
+                        );
+                      })}
                     </div>
                   </button>
                 </li>

@@ -8,28 +8,35 @@ const WIKI_DOMAINS: Record<Lang, string> = {
 };
 
 function extractTitleFromWikiUrl(url?: string): string | null {
-  if (!url) return null;
+  if (typeof url !== 'string' || !url) return null;
   const match = url.match(/\/wiki\/(.+)$/);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
 }
 
 /** Exact English reference article URL (falls back to Wikidata QID redirect). */
 export function getEnglishArticleUrl(item: GapItem): string {
-  return (
-    item.enUrl ??
-    `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${item.qid}`
-  );
+  if (typeof item.enUrl === 'string' && item.enUrl) {
+    return item.enUrl;
+  }
+  return `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${encodeURIComponent(item.qid ?? '')}`;
 }
 
 /** Exact localized article URL when present, or search fallback when open. */
 export function getTargetArticleUrl(item: GapItem, lang: Lang): string {
-  if (item.urls?.[lang]) {
-    return item.urls[lang]!;
+  const localizedUrl = item.urls?.[lang];
+  if (typeof localizedUrl === 'string' && localizedUrl) {
+    return localizedUrl;
   }
-  if (item.state[lang] !== 'open') {
-    return `https://www.wikidata.org/wiki/Special:GoToLinkedPage/${lang}wiki/${item.qid}`;
+  const state = item.state?.[lang] ?? 'open';
+  if (state !== 'open' && item.qid) {
+    return `https://www.wikidata.org/wiki/Special:GoToLinkedPage/${lang}wiki/${encodeURIComponent(item.qid)}`;
   }
-  return `https://${WIKI_DOMAINS[lang]}/w/index.php?search=${encodeURIComponent(item.label)}`;
+  return `https://${WIKI_DOMAINS[lang]}/w/index.php?search=${encodeURIComponent(item.label ?? '')}`;
 }
 
 /**
@@ -39,7 +46,7 @@ export function getTargetArticleUrl(item: GapItem, lang: Lang): string {
  */
 export function getEditButtonUrl(item: GapItem, lang: Lang): string {
   const existingUrl = item.urls?.[lang];
-  if (existingUrl) {
+  if (typeof existingUrl === 'string' && existingUrl) {
     return `${existingUrl}?action=edit`;
   }
 
@@ -53,12 +60,13 @@ export function getEditButtonUrl(item: GapItem, lang: Lang): string {
     return `https://${WIKI_DOMAINS[lang]}/wiki/Special:ContentTranslation?${params.toString()}`;
   }
 
-  const slug = encodeURIComponent(item.label.replace(/ /g, '_'));
+  const safeLabel = typeof item.label === 'string' && item.label ? item.label : item.qid ?? 'Article';
+  const slug = encodeURIComponent(safeLabel.replace(/ /g, '_'));
   return `https://${WIKI_DOMAINS[lang]}/w/index.php?title=${slug}&action=edit`;
 }
 
 function describeCategoryNoun(category: string, lang: Lang): string {
-  const c = category.trim().toLowerCase();
+  const c = (category ?? '').trim().toLowerCase();
 
   if (c.includes('hospital') || c.includes('clinic') || c.includes('health')) {
     return {

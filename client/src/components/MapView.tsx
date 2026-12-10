@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map as MapLibreMap,
   NavigationControl,
@@ -9,9 +9,10 @@ import {
   type PaddingOptions,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { Feature, FeatureCollection, Geometry, Point } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, LineString, Point } from 'geojson';
 import { LANGS, type GapItem, type GapState, type Lang } from '@gapmap/shared';
 import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
+import { getGeopoliticalZone } from '../lib/nigerianZones';
 import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 import {
   copyStarterStub,
@@ -30,9 +31,12 @@ const MOBILE_BREAKPOINT_PX = 760;
 const ITEMS_SOURCE_ID = 'items';
 const STATES_SOURCE_ID = 'nigeria-states';
 const BORDER_SOURCE_ID = 'nigeria-border';
+const GRATICULE_SOURCE_ID = 'survey-graticule';
+const RIVERS_SOURCE_ID = 'niger-benue-rivers';
 
 type VisibleState = Exclude<GapState, 'existing'>;
 const LEGEND_STATES: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
+const EDITIONS: readonly Lang[] = ['ha', 'yo', 'ig', 'pcm'];
 
 const MAP_MICROCOPY: Record<
   UiLang,
@@ -41,6 +45,8 @@ const MAP_MICROCOPY: Record<
     copiedStub: string;
     legendTitle: string;
     toggleLegend: string;
+    closeCard: string;
+    loadingSummary: string;
   }
 > = {
   en: {
@@ -48,30 +54,40 @@ const MAP_MICROCOPY: Record<
     copiedStub: 'Copied!',
     legendTitle: 'Gap status',
     toggleLegend: 'Toggle map legend',
+    closeCard: 'Close details',
+    loadingSummary: 'Fetching Wikipedia context…',
   },
   ha: {
     copyStub: 'Kwafi samfuri',
     copiedStub: 'An kwafi!',
     legendTitle: 'Matsayin gibi',
     toggleLegend: 'Buɗe ko rufe maʼanar launuka',
+    closeCard: 'Rufe bayani',
+    loadingSummary: 'Ana nemo taƙaitaccen bayani…',
   },
   yo: {
     copyStub: 'Da àpẹẹrẹ kọ',
     copiedStub: 'Ti da kọ!',
     legendTitle: 'Ipò àlàfo',
     toggleLegend: 'Ṣí tàbí pa àlàyé àwọ̀',
+    closeCard: 'Pa àlàyé dé',
+    loadingSummary: 'Ń mú àkótán Wikipedia wá…',
   },
   ig: {
     copyStub: 'Detuo ndebiri',
     copiedStub: 'Edetuola!',
     legendTitle: 'Ọnọdụ oghere',
     toggleLegend: 'Gbanwee nkọwa agba maapụ',
+    closeCard: 'Mechie nkọwa',
+    loadingSummary: 'Na-eweta nkọwa Wikipedia…',
   },
   pcm: {
     copyStub: 'Copy stub',
     copiedStub: 'Don copy!',
     legendTitle: 'Gap status',
     toggleLegend: 'Show or hide map key',
+    closeCard: 'Close details',
+    loadingSummary: 'De fetch Wikipedia summary…',
   },
 };
 
@@ -103,6 +119,88 @@ function escapeHtml(value: unknown): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+// 2-degree OSGOF cartographic graticule lines spanning Nigeria & West Africa frame
+function buildGraticuleGeoJson(): FeatureCollection<LineString> {
+  const features: Feature<LineString>[] = [];
+
+  for (let lng = -20; lng <= 36; lng += 2) {
+    features.push({
+      type: 'Feature',
+      properties: { kind: 'meridian', deg: lng },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [lng, -20],
+          [lng, 36],
+        ],
+      },
+    });
+  }
+
+  for (let lat = -20; lat <= 36; lat += 2) {
+    features.push({
+      type: 'Feature',
+      properties: { kind: 'parallel', deg: lat },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [-20, lat],
+          [36, lat],
+        ],
+      },
+    });
+  }
+
+  return { type: 'FeatureCollection', features };
+}
+
+// Generalized Niger & Benue river courses meeting at Lokoja (7.80°N, 6.74°E)
+function buildNigerBenueGeoJson(): FeatureCollection<LineString> {
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name: 'River Niger' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [3.62, 11.72],
+            [4.12, 11.42],
+            [4.56, 10.68],
+            [4.63, 9.88],
+            [5.05, 9.15],
+            [5.85, 8.78],
+            [6.48, 8.42],
+            [6.74, 7.8],
+            [6.72, 6.85],
+            [6.55, 6.12],
+            [6.28, 5.42],
+            [6.08, 4.55],
+          ],
+        },
+      },
+      {
+        type: 'Feature',
+        properties: { name: 'River Benue' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [12.88, 9.48],
+            [12.05, 9.25],
+            [11.12, 8.95],
+            [10.25, 8.55],
+            [9.35, 8.15],
+            [8.52, 7.76],
+            [7.68, 7.82],
+            [6.74, 7.8],
+          ],
+        },
+      },
+    ],
+  };
 }
 
 function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Point> {
@@ -161,10 +259,6 @@ function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
   return Number.isFinite(minLng) ? [minLng, minLat, maxLng, maxLat] : null;
 }
 
-/**
- * Computes padding strictly against the canvas's actual rendered height/width
- * so MapLibre always retains at least 160px x 120px of drawable map area.
- */
 function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40): PaddingOptions {
   const canvas = map.getCanvas();
   const width = Math.max(120, canvas.clientWidth || window.innerWidth);
@@ -173,8 +267,8 @@ function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40):
 
   if (!isMobile) {
     const padY = Math.max(0, Math.min(Math.round(extraTop), Math.floor(height * 0.2)));
-    const padX = Math.max(0, Math.min(32, Math.floor(width * 0.15)));
-    return { top: padY, bottom: Math.min(32, padY), left: padX, right: padX };
+    const padX = Math.max(0, Math.min(36, Math.floor(width * 0.15)));
+    return { top: padY, bottom: Math.min(44, padY), left: padX, right: padX };
   }
 
   const maxVerticalPad = Math.max(0, height - 160);
@@ -195,9 +289,6 @@ function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40):
   };
 }
 
-/**
- * Syncs canvas size before fitting bounds and guards against tight mobile viewports.
- */
 function safeFitBounds(
   map: MapLibreMap,
   bounds: LngLatBoundsLike,
@@ -261,109 +352,52 @@ function propsToGapItem(props: Record<string, unknown>): GapItem {
   };
 }
 
-function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en'): string {
+function buildHoverTooltipHTML(props: Record<string, unknown>, uiLang: UiLang): string {
   const strings = UI_STRINGS[uiLang] ?? UI_STRINGS.en;
-  const copy = MAP_MICROCOPY[uiLang] ?? MAP_MICROCOPY.en;
-
-  const rawLabel = String(props.label ?? 'Untitled');
-  const rawQid = String(props.qid ?? '');
-  const rawLang = String(props.lang ?? 'ha');
-  const activeLang: Lang = isValidLang(rawLang) ? rawLang : 'ha';
-  const rawCategory = String(props.category ?? '');
+  const label = escapeHtml(String(props.label ?? 'Untitled'));
   const rawState = String(props.state ?? 'open');
-
-  const translatedStatus =
+  const status =
     rawState in strings.states ? strings.states[rawState as keyof typeof strings.states] : rawState;
-
-  const label = escapeHtml(rawLabel);
-  const qid = escapeHtml(rawQid);
-  const status = escapeHtml(translatedStatus);
-  const category = escapeHtml(formatCategory(rawCategory, uiLang));
-  const region = escapeHtml(String(props.region ?? ''));
-  const sitelinks = Number(props.sitelinks ?? 0);
-  const editLabel = escapeHtml(strings.editArticle ?? 'Edit');
-  const copyStubLabel = escapeHtml(copy.copyStub);
-  const sitelinksLabel = escapeHtml(strings.sitelinksLabel);
-
-  const itemForLinks = propsToGapItem(props);
-
-  const wikidataUrl = rawQid ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}` : '';
-  const wikipediaUrl = rawQid ? escapeHtml(getTargetArticleUrl(itemForLinks, activeLang)) : '';
-  const englishWikipediaUrl = rawQid ? escapeHtml(getEnglishArticleUrl(itemForLinks)) : '';
-  const wikipediaEditUrl = rawQid ? escapeHtml(getEditButtonUrl(itemForLinks, activeLang)) : '';
+  const stateColor =
+    rawState === 'closed' || rawState === 'existing'
+      ? 'var(--state-closed)'
+      : rawState === 'confirmed'
+        ? 'var(--state-confirmed)'
+        : rawState === 'removed'
+          ? 'var(--state-removed)'
+          : 'var(--state-open)';
 
   return `
-    <div class="map-popup">
-      <div class="map-popup__header">
-        <strong class="map-popup__title">${label}</strong>
-      </div>
-
-      <div class="map-popup__meta">
-        <span class="map-popup__badge">${status}</span>
-        ${category ? `<span class="map-popup__chip">${category}</span>` : ''}
-        ${region ? `<span class="map-popup__chip">${region}</span>` : ''}
-        ${qid ? `<span class="map-popup__qid">${qid}</span>` : ''}
-      </div>
-
-      <div class="map-popup__stats">
-        <span><strong>${sitelinks}</strong> Wikidata ${sitelinksLabel}</span>
-      </div>
-
-      ${
-        wikipediaEditUrl
-          ? `<div class="map-popup__cta-row">
-               <a
-                 class="map-popup__edit-btn"
-                 href="${wikipediaEditUrl}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 title="${editLabel} on ${escapeHtml(activeLang.toUpperCase())} Wikipedia"
-               >
-                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                 </svg>
-                 <span>${editLabel}</span>
-               </a>
-               <button
-                 type="button"
-                 class="map-popup__stub-btn"
-                 data-action="copy-stub"
-               >
-                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                   <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                 </svg>
-                 <span data-stub-label>${copyStubLabel}</span>
-               </button>
-             </div>`
-          : ''
-      }
-
-      <div class="map-popup__actions">
-        ${
-          wikipediaUrl
-            ? `<a class="map-popup__link map-popup__link--primary" href="${wikipediaUrl}" target="_blank" rel="noopener noreferrer">
-                 ${escapeHtml(activeLang.toUpperCase())} Wikipedia ↗
-               </a>`
-            : ''
-        }
-        ${
-          englishWikipediaUrl
-            ? `<a class="map-popup__link" href="${englishWikipediaUrl}" target="_blank" rel="noopener noreferrer">
-                 EN Wikipedia ↗
-               </a>`
-            : ''
-        }
-        ${
-          wikidataUrl
-            ? `<a class="map-popup__link" href="${wikidataUrl}" target="_blank" rel="noopener noreferrer">
-                 Wikidata ↗
-               </a>`
-            : ''
-        }
-      </div>
+    <div class="map-hover-tip">
+      <span class="map-hover-tip__dot" style="background:${stateColor}"></span>
+      <span class="map-hover-tip__title">${label}</span>
+      <span class="map-hover-tip__status">${escapeHtml(status)}</span>
     </div>
   `;
+}
+
+function extractEnglishWikiTitle(enUrl?: string): string | null {
+  if (!enUrl) return null;
+  try {
+    const parsed = new URL(enUrl);
+    const match = parsed.pathname.match(/\/wiki\/(.+)$/);
+    return match ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function formatSurveyCoords(lat: number, lng: number): string {
+  const latDir = lat >= 0 ? 'N' : 'S';
+  const lngDir = lng >= 0 ? 'E' : 'W';
+  return `${Math.abs(lat).toFixed(3)}°${latDir}, ${Math.abs(lng).toFixed(3)}°${lngDir}`;
+}
+
+function getEditionMod(state: GapState): string {
+  if (state === 'existing' || state === 'closed') return 'covered';
+  if (state === 'confirmed') return 'confirmed';
+  if (state === 'open') return 'open';
+  return 'removed';
 }
 
 interface Props {
@@ -383,7 +417,7 @@ export function MapView({
   items,
   lang,
   uiLang = 'en',
-  theme = 'dark',
+  theme = 'light',
   selectedItem = null,
   onSelectItem,
   selectedRegion = null,
@@ -393,16 +427,16 @@ export function MapView({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const popupRef = useRef<Popup | null>(null);
+  const hoverPopupRef = useRef<Popup | null>(null);
   const statesGeoJsonRef = useRef<FeatureCollection | null>(null);
-  const activePopupPropsRef = useRef<Record<string, unknown> | null>(null);
-  const isPopupPinnedRef = useRef(false);
+  const summaryCacheRef = useRef(new Map<string, string>());
   const selectedStateIdRef = useRef<string | number | null>(null);
   const skipNextRegionResetRef = useRef(false);
   const sheetHeightRef = useRef(sheetHeightVh);
   const uiLangRef = useRef<UiLang>(uiLang);
   const langRef = useRef<Lang>(lang);
   const itemsRef = useRef<readonly GapItem[]>(items);
+  const selectedItemRef = useRef<GapItem | null>(selectedItem);
   const initialThemeRef = useRef<ThemeMode>(theme);
   const onSelectItemRef = useRef(onSelectItem);
   const onSelectRegionRef = useRef(onSelectRegion);
@@ -410,12 +444,21 @@ export function MapView({
   const [ready, setReady] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [zoomedState, setZoomedState] = useState<string | null>(null);
+  const [stubCopied, setStubCopied] = useState(false);
+  const [wikiSummary, setWikiSummary] = useState<string | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
   const [legendExpanded, setLegendExpanded] = useState(
     () => typeof window === 'undefined' || window.innerWidth > MOBILE_BREAKPOINT_PX,
   );
 
   const t = UI_STRINGS[uiLang] ?? UI_STRINGS.en;
   const copy = MAP_MICROCOPY[uiLang] ?? MAP_MICROCOPY.en;
+
+  // Always resolve the latest item object from `items` so live SSE updates reflect immediately
+  const activeItem = useMemo(() => {
+    if (!selectedItem) return null;
+    return items.find((item) => item.qid === selectedItem.qid) ?? selectedItem;
+  }, [items, selectedItem]);
 
   useEffect(() => {
     sheetHeightRef.current = sheetHeightVh;
@@ -434,12 +477,66 @@ export function MapView({
   }, [items]);
 
   useEffect(() => {
+    selectedItemRef.current = selectedItem;
+    if (selectedItem) {
+      hoverPopupRef.current?.remove();
+    }
+  }, [selectedItem]);
+
+  useEffect(() => {
     onSelectItemRef.current = onSelectItem;
   }, [onSelectItem]);
 
   useEffect(() => {
     onSelectRegionRef.current = onSelectRegion;
   }, [onSelectRegion]);
+
+  // Fetch concise English Wikipedia lead paragraph for the Monograph Detail Card
+  useEffect(() => {
+    setStubCopied(false);
+
+    if (!activeItem?.enUrl) {
+      setWikiSummary(null);
+      setSummaryLoading(false);
+      return;
+    }
+
+    const title = extractEnglishWikiTitle(activeItem.enUrl);
+    if (!title) {
+      setWikiSummary(null);
+      setSummaryLoading(false);
+      return;
+    }
+
+    const cached = summaryCacheRef.current.get(title);
+    if (cached !== undefined) {
+      setWikiSummary(cached || null);
+      setSummaryLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSummaryLoading(true);
+    setWikiSummary(null);
+
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { extract?: string } | null) => {
+        const extract = typeof data?.extract === 'string' ? data.extract.trim() : '';
+        summaryCacheRef.current.set(title, extract);
+        setWikiSummary(extract || null);
+        setSummaryLoading(false);
+      })
+      .catch((err) => {
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        setSummaryLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [activeItem?.qid, activeItem?.enUrl]);
 
   // Initialize MapLibre once
   useEffect(() => {
@@ -470,105 +567,40 @@ export function MapView({
 
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
 
-    const itemPopup = new Popup({
-      closeButton: true,
+    // Lightweight desktop pointer hover tooltip (never blocks or clips)
+    const hoverPopup = new Popup({
+      closeButton: false,
       closeOnClick: false,
       focusAfterOpen: false,
       anchor: 'bottom',
-      maxWidth: '300px',
-      offset: 12,
+      maxWidth: '240px',
+      offset: 10,
+      className: 'map-hover-popup',
     });
-    popupRef.current = itemPopup;
+    hoverPopupRef.current = hoverPopup;
 
     let hoveredStateId: string | number | null = null;
-    let activePinId: string | undefined = undefined;
-    let closeTimer: number | null = null;
+    let hoveredPinId: string | undefined = undefined;
     let resizeTimer: number | null = null;
 
-    const clearCloseTimer = () => {
-      if (closeTimer !== null) {
-        window.clearTimeout(closeTimer);
-        closeTimer = null;
-      }
-    };
-
-    const closePopup = () => {
-      clearCloseTimer();
-      isPopupPinnedRef.current = false;
-      activePinId = undefined;
-      activePopupPropsRef.current = null;
-      itemPopup.remove();
-    };
-
-    const scheduleClose = () => {
-      if (isPopupPinnedRef.current) return;
-      clearCloseTimer();
-      closeTimer = window.setTimeout(closePopup, 220);
-    };
-
-    const bindPopupInteractions = () => {
-      const popupEl = itemPopup.getElement();
-      if (!popupEl || popupEl.dataset.eventsBound) return;
-      popupEl.dataset.eventsBound = 'true';
-
-      popupEl.addEventListener('mouseenter', clearCloseTimer);
-      popupEl.addEventListener('mouseleave', scheduleClose);
-
-      popupEl.addEventListener('click', async (event) => {
-        const target = event.target as HTMLElement | null;
-        const stubBtn = target?.closest<HTMLButtonElement>('[data-action="copy-stub"]');
-        if (!stubBtn || !activePopupPropsRef.current) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-
-        const currentProps = activePopupPropsRef.current;
-        const qid = String(currentProps.qid ?? '');
-        const activeLang = langRef.current;
-        const matched = itemsRef.current.find((item) => item.qid === qid);
-        const itemForStub = matched ?? propsToGapItem(currentProps);
-
-        const copied = await copyStarterStub(itemForStub, activeLang);
-        if (!copied) return;
-
-        const labelEl = stubBtn.querySelector<HTMLElement>('[data-stub-label]');
-        const activeCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
-
-        stubBtn.classList.add('map-popup__stub-btn--copied');
-        if (labelEl) {
-          labelEl.textContent = activeCopy.copiedStub;
-        }
-
-        window.setTimeout(() => {
-          stubBtn.classList.remove('map-popup__stub-btn--copied');
-          if (labelEl) {
-            const latestCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
-            labelEl.textContent = latestCopy.copyStub;
-          }
-        }, 2_000);
-      });
-    };
-
-    const openPinPopup = (
-      coords: [number, number],
-      props: Record<string, unknown>,
-      pin: boolean,
-    ) => {
-      clearCloseTimer();
-      activePopupPropsRef.current = props;
-      itemPopup.setLngLat(coords).setHTML(buildItemPopupHTML(props, uiLangRef.current)).addTo(map);
-      if (pin) isPopupPinnedRef.current = true;
-      bindPopupInteractions();
-    };
-
-    itemPopup.on('close', () => {
-      isPopupPinnedRef.current = false;
-      activePinId = undefined;
-      activePopupPropsRef.current = null;
-      onSelectItemRef.current?.(null);
-    });
-
     map.on('load', () => {
+      // 1. Survey Graticule Grid (2° meridians & parallels)
+      map.addSource(GRATICULE_SOURCE_ID, {
+        type: 'geojson',
+        data: buildGraticuleGeoJson(),
+      });
+
+      map.addLayer({
+        id: 'survey-graticule-lines',
+        type: 'line',
+        source: GRATICULE_SOURCE_ID,
+        paint: {
+          'line-color': palette.graticuleLine,
+          'line-width': 1,
+        },
+      });
+
+      // 2. Nigerian States Polygons
       map.addSource(STATES_SOURCE_ID, {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -587,6 +619,11 @@ export function MapView({
       map.addSource(BORDER_SOURCE_ID, {
         type: 'geojson',
         data: '/data/nigeria-border.geojson',
+      });
+
+      map.addSource(RIVERS_SOURCE_ID, {
+        type: 'geojson',
+        data: buildNigerBenueGeoJson(),
       });
 
       map.addSource(ITEMS_SOURCE_ID, {
@@ -631,14 +668,28 @@ export function MapView({
           'line-width': [
             'case',
             ['boolean', ['feature-state', 'selected'], false],
-            2.25,
+            2.1,
             ['boolean', ['feature-state', 'hover'], false],
-            1.75,
+            1.6,
             0.85,
           ],
         },
       });
 
+      // 3. Niger & Benue Y-Confluence Hydrography Reference Line
+      map.addLayer({
+        id: 'niger-benue-rivers-line',
+        type: 'line',
+        source: RIVERS_SOURCE_ID,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': palette.stateHoverStroke,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.35, 10, 2.6],
+          'line-opacity': 0.28,
+        },
+      });
+
+      // 4. Ink Registration Frame & National Boundary
       map.addLayer({
         id: 'nigeria-border-glow',
         type: 'line',
@@ -646,7 +697,7 @@ export function MapView({
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': palette.borderGlow,
-          'line-width': 8,
+          'line-width': 6,
         },
       });
 
@@ -657,11 +708,11 @@ export function MapView({
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': palette.borderLine,
-          'line-width': 2.25,
+          'line-width': 2.1,
         },
       });
 
-      // GPU-animated radar-pulse halo underneath active 'open' gaps
+      // 5. Beacon Pulse for Active Open Gaps
       map.addLayer({
         id: 'items-dots-pulse',
         type: 'circle',
@@ -670,11 +721,11 @@ export function MapView({
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
           'circle-color': getCircleColor(initialTheme),
-          'circle-opacity': 0.5,
+          'circle-opacity': 0.45,
         },
       });
 
-      // Solid interactive core dots
+      // 6. Solid Interactive Core Dots
       map.addLayer({
         id: 'items-dots',
         type: 'circle',
@@ -683,13 +734,13 @@ export function MapView({
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
           'circle-color': getCircleColor(initialTheme),
-          'circle-opacity': 0.95,
+          'circle-opacity': 0.96,
           'circle-stroke-width': 1.5,
           'circle-stroke-color': palette.dotStroke,
         },
       });
 
-      // Invisible 18px touch hit-target so mobile finger taps easily hit markers
+      // 7. Invisible 18px Touch Hit-Target for Mobile Taps
       map.addLayer({
         id: 'items-dots-hit',
         type: 'circle',
@@ -702,7 +753,7 @@ export function MapView({
         },
       });
 
-      // Static selection ring around the active item pin
+      // 8. Static Selection Ring Around Active Item Pin
       map.addLayer({
         id: 'items-dots-selected',
         type: 'circle',
@@ -716,10 +767,9 @@ export function MapView({
         },
       });
 
-      // Fit initial view once canvas has its true measured dimensions
       safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 0);
 
-      // State hover highlight
+      // State polygon hover
       map.on('mousemove', 'nigeria-states-fill', (e) => {
         const feature = e.features?.[0];
         if (!feature) return;
@@ -777,6 +827,7 @@ export function MapView({
 
         const stateName = getStateName(clickedFeature.properties);
         setZoomedState(stateName);
+        onSelectItemRef.current?.(null);
         onSelectRegionRef.current?.(stateName);
 
         const fullFeature =
@@ -790,67 +841,60 @@ export function MapView({
         }
       });
 
-      // Pin hover preview (desktop pointer)
+      // Lightweight desktop hover tooltip when no Monograph Card is open
       map.on('mousemove', 'items-dots-hit', (e) => {
         const feature = e.features?.[0];
         if (!feature || feature.geometry.type !== 'Point') return;
 
         map.getCanvas().style.cursor = 'pointer';
-        if (isPopupPinnedRef.current) return;
+        if (selectedItemRef.current) return;
 
         const pinKey = String(feature.properties?.qid ?? feature.id ?? '');
-        if (activePinId !== pinKey) {
-          activePinId = pinKey;
-          openPinPopup(
-            feature.geometry.coordinates.slice() as [number, number],
-            feature.properties ?? {},
-            false,
-          );
-        } else {
-          clearCloseTimer();
+        if (hoveredPinId !== pinKey) {
+          hoveredPinId = pinKey;
+          hoverPopup
+            .setLngLat(feature.geometry.coordinates.slice() as [number, number])
+            .setHTML(buildHoverTooltipHTML(feature.properties ?? {}, uiLangRef.current))
+            .addTo(map);
         }
       });
 
       map.on('mouseleave', 'items-dots-hit', () => {
         map.getCanvas().style.cursor = '';
-        scheduleClose();
+        hoveredPinId = undefined;
+        hoverPopup.remove();
       });
 
-      // Click/tap pin -> select item so mobile & desktop both zoom in and lock popup
+      // Click/tap pin -> select item & open anchored Monograph Detail Card
       map.on('click', 'items-dots-hit', (e) => {
         const feature = e.features?.[0];
         if (!feature || feature.geometry.type !== 'Point') return;
 
+        hoveredPinId = undefined;
+        hoverPopup.remove();
+
         const qid = String(feature.properties?.qid ?? '');
-        activePinId = qid || String(feature.id ?? '');
-
         const matchedItem = itemsRef.current.find((item) => item.qid === qid);
-        if (matchedItem && onSelectItemRef.current) {
-          onSelectItemRef.current({ ...matchedItem });
-          return;
+        if (matchedItem) {
+          onSelectItemRef.current?.({ ...matchedItem });
+        } else {
+          onSelectItemRef.current?.(propsToGapItem(feature.properties ?? {}));
         }
-
-        openPinPopup(
-          feature.geometry.coordinates.slice() as [number, number],
-          feature.properties ?? {},
-          true,
-        );
       });
 
-      // Click/tap empty map space to dismiss pinned popup
+      // Click/tap empty map space to dismiss active Monograph Card
       map.on('click', (e) => {
         const hitDots = map.queryRenderedFeatures(e.point, {
           layers: ['items-dots-hit', 'items-dots'],
         });
-        if (hitDots.length === 0 && isPopupPinnedRef.current) {
-          closePopup();
+        if (hitDots.length === 0 && selectedItemRef.current) {
+          onSelectItemRef.current?.(null);
         }
       });
 
       setReady(true);
     });
 
-    // Debounce ResizeObserver and defer while camera is moving
     const resizeObserver = new ResizeObserver(() => {
       if (resizeTimer !== null) {
         window.clearTimeout(resizeTimer);
@@ -869,23 +913,22 @@ export function MapView({
       abortController.abort();
       resizeObserver.disconnect();
       if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-      clearCloseTimer();
-      itemPopup.remove();
+      hoverPopup.remove();
       map.remove();
       mapRef.current = null;
-      popupRef.current = null;
+      hoverPopupRef.current = null;
       setReady(false);
     };
   }, []);
 
-  // Keep the static selection ring synced with selectedItem
+  // Keep the static selection ring synced with activeItem
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !map.getLayer('items-dots-selected')) return;
-    map.setFilter('items-dots-selected', ['==', ['get', 'qid'], selectedItem?.qid ?? '']);
-  }, [ready, selectedItem]);
+    map.setFilter('items-dots-selected', ['==', ['get', 'qid'], activeItem?.qid ?? '']);
+  }, [ready, activeItem]);
 
-  // Clear polygon selection highlight & zoom out when selectedRegion is cleared from the side panel
+  // Clear polygon selection highlight & zoom out when selectedRegion is cleared from side panel
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || selectedRegion !== null) return;
@@ -903,11 +946,11 @@ export function MapView({
       return;
     }
 
-    if (!selectedItem && zoomedState !== null) {
+    if (!activeItem && zoomedState !== null) {
       setZoomedState(null);
       safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
     }
-  }, [ready, selectedRegion, selectedItem, zoomedState]);
+  }, [ready, selectedRegion, activeItem, zoomedState]);
 
   // Update map paint colors dynamically when light/dark theme toggles
   useEffect(() => {
@@ -918,6 +961,7 @@ export function MapView({
     const dotColor = getCircleColor(theme);
 
     map.setPaintProperty('background', 'background-color', palette.canvasBg);
+    map.setPaintProperty('survey-graticule-lines', 'line-color', palette.graticuleLine);
     map.setPaintProperty('nigeria-states-fill', 'fill-color', [
       'case',
       [
@@ -938,6 +982,7 @@ export function MapView({
       palette.stateHoverStroke,
       palette.stateStroke,
     ]);
+    map.setPaintProperty('niger-benue-rivers-line', 'line-color', palette.stateHoverStroke);
     map.setPaintProperty('nigeria-border-glow', 'line-color', palette.borderGlow);
     map.setPaintProperty('nigeria-border-line', 'line-color', palette.borderLine);
     map.setPaintProperty('items-dots-pulse', 'circle-color', dotColor);
@@ -968,7 +1013,7 @@ export function MapView({
 
         const radiusAtZoom5 = 4.5 + eased * 8.5;
         const radiusAtZoom10 = 9.5 + eased * 13;
-        const opacity = Number((0.52 * (1 - eased)).toFixed(3));
+        const opacity = Number((0.46 * (1 - eased)).toFixed(3));
 
         map.setPaintProperty('items-dots-pulse', 'circle-radius', [
           'interpolate',
@@ -1017,32 +1062,14 @@ export function MapView({
     source?.setData(toGeoJson(items, lang));
   }, [ready, items, lang]);
 
-  // Fly smoothly to selected item on desktop & mobile after sheet collapse settles
+  // Fly smoothly to selected item on desktop & mobile
   useEffect(() => {
     const map = mapRef.current;
-    const popup = popupRef.current;
-    if (!ready || !map || !popup || !selectedItem) return;
+    if (!ready || !map || !selectedItem) return;
     if (!Number.isFinite(selectedItem.lng) || !Number.isFinite(selectedItem.lat)) return;
 
-    const currentLang = langRef.current;
     const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
-    const popupProps: Record<string, unknown> = {
-      qid: selectedItem.qid,
-      label: selectedItem.label,
-      category: selectedItem.category,
-      region: selectedItem.region ?? '',
-      lat: selectedItem.lat,
-      lng: selectedItem.lng,
-      sitelinks: selectedItem.sitelinks,
-      state: selectedItem.state[currentLang],
-      enUrl: selectedItem.enUrl ?? '',
-      targetUrl: selectedItem.urls?.[currentLang] ?? '',
-      lang: currentLang,
-    };
-
     setZoomedState(selectedItem.region ?? selectedItem.label);
-    isPopupPinnedRef.current = true;
-    activePopupPropsRef.current = popupProps;
 
     const rafId = window.requestAnimationFrame(() => {
       map.resize();
@@ -1053,54 +1080,12 @@ export function MapView({
 
       map.flyTo({
         center: coords,
-        zoom: Math.max(map.getZoom(), 11.5),
+        zoom: Math.max(map.getZoom(), 11.2),
         speed: 1.5,
         curve: 1.2,
-        padding: getSafePadding(map, targetSheetVh, 88),
+        padding: getSafePadding(map, targetSheetVh, 72),
         essential: true,
       });
-
-      popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current));
-      if (!popup.isOpen()) {
-        popup.addTo(map);
-      }
-
-      const popupEl = popup.getElement();
-      if (popupEl && !popupEl.dataset.eventsBound) {
-        popupEl.dataset.eventsBound = 'true';
-        popupEl.addEventListener('click', async (event) => {
-          const target = event.target as HTMLElement | null;
-          const stubBtn = target?.closest<HTMLButtonElement>('[data-action="copy-stub"]');
-          if (!stubBtn || !activePopupPropsRef.current) return;
-
-          event.preventDefault();
-          event.stopPropagation();
-
-          const props = activePopupPropsRef.current;
-          const qid = String(props.qid ?? '');
-          const matched = itemsRef.current.find((item) => item.qid === qid);
-          const itemForStub = matched ?? propsToGapItem(props);
-
-          const copied = await copyStarterStub(itemForStub, langRef.current);
-          if (!copied) return;
-
-          const labelEl = stubBtn.querySelector<HTMLElement>('[data-stub-label]');
-          const activeCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
-
-          stubBtn.classList.add('map-popup__stub-btn--copied');
-          if (labelEl) {
-            labelEl.textContent = activeCopy.copiedStub;
-          }
-
-          window.setTimeout(() => {
-            stubBtn.classList.remove('map-popup__stub-btn--copied');
-            if (labelEl) {
-              const latestCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
-              labelEl.textContent = latestCopy.copyStub;
-            }
-          }, 2_000);
-        });
-      }
     });
 
     return () => {
@@ -1108,66 +1093,46 @@ export function MapView({
     };
   }, [ready, selectedItem]);
 
-  // Re-translate an already-open popup immediately when uiLang, lang, or items change
-  useEffect(() => {
-    const popup = popupRef.current;
-    const currentProps = activePopupPropsRef.current;
-    if (!ready || !popup || !popup.isOpen() || !currentProps) return;
-
-    const qid = String(currentProps.qid ?? '');
-    const latestItem = items.find((item) => item.qid === qid);
-
-    const nextProps: Record<string, unknown> = latestItem
-      ? {
-          qid: latestItem.qid,
-          label: latestItem.label,
-          category: latestItem.category,
-          region: latestItem.region ?? '',
-          lat: latestItem.lat,
-          lng: latestItem.lng,
-          sitelinks: latestItem.sitelinks,
-          state: latestItem.state[lang],
-          enUrl: latestItem.enUrl ?? '',
-          targetUrl: latestItem.urls?.[lang] ?? '',
-          lang,
-        }
-      : {
-          ...currentProps,
-          lang,
-          targetUrl: currentProps.lang === lang ? currentProps.targetUrl : '',
-        };
-
-    activePopupPropsRef.current = nextProps;
-    popup.setHTML(buildItemPopupHTML(nextProps, uiLang));
-  }, [ready, uiLang, lang, items]);
+  const handleCopyMonographStub = async () => {
+    if (!activeItem) return;
+    const copied = await copyStarterStub(activeItem, lang);
+    if (!copied) return;
+    setStubCopied(true);
+    window.setTimeout(() => setStubCopied(false), 2_000);
+  };
 
   const handleResetView = () => {
+    const map = mapRef.current;
     skipNextRegionResetRef.current = true;
     setZoomedState(null);
     onSelectItem?.(null);
     onSelectRegion?.(null);
-    isPopupPinnedRef.current = false;
-    activePopupPropsRef.current = null;
-    popupRef.current?.remove();
 
-    if (selectedStateIdRef.current !== null && mapRef.current) {
-      mapRef.current.setFeatureState(
+    if (selectedStateIdRef.current !== null && map) {
+      map.setFeatureState(
         { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
         { selected: false },
       );
       selectedStateIdRef.current = null;
     }
 
-    if (mapRef.current) {
-      safeFitBounds(mapRef.current, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
+    if (map) {
+      safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
     }
   };
 
   const activeHudLabel = hoveredState ?? selectedRegion ?? zoomedState;
+  const activeItemZone = activeItem?.region ? getGeopoliticalZone(activeItem.region) : null;
 
   return (
-    <div className="map">
+    <div className={`map ${activeItem ? 'map--has-monograph' : ''}`}>
       <div className="map__canvas" ref={containerRef} />
+
+      {/* OSGOF Cartographic Coordinate Frame Ticks */}
+      <div className="map-graticule-ticks" aria-hidden="true">
+        <span className="map-graticule-ticks__top">4°E · 8°E · 12°E</span>
+        <span className="map-graticule-ticks__side">4°N – 14°N</span>
+      </div>
 
       {activeHudLabel && (
         <div className="map-hud">
@@ -1178,6 +1143,176 @@ export function MapView({
             </button>
           )}
         </div>
+      )}
+
+      {/* Anchored Wikimedia Monograph Detail Card (Replaces Clipping MapLibre Popups) */}
+      {activeItem && (
+        <aside className="monograph-card" aria-label={activeItem.label}>
+          <div className="monograph-card__header">
+            <div className="monograph-card__kicker">
+              <span
+                className="dot"
+                style={{ background: `var(--state-${activeItem.state[lang]})` }}
+              />
+              <span>
+                {activeItem.state[lang] in t.states
+                  ? t.states[activeItem.state[lang] as keyof typeof t.states]
+                  : activeItem.state[lang]}
+              </span>
+              {activeItem.qid && (
+                <>
+                  <span>·</span>
+                  <span className="monograph-card__qid">{activeItem.qid}</span>
+                </>
+              )}
+              {Number.isFinite(activeItem.lat) && Number.isFinite(activeItem.lng) && (
+                <>
+                  <span>·</span>
+                  <span className="monograph-card__coords">
+                    {formatSurveyCoords(activeItem.lat, activeItem.lng)}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="monograph-card__close"
+              onClick={() => onSelectItem?.(null)}
+              aria-label={copy.closeCard}
+              title={copy.closeCard}
+            >
+              ×
+            </button>
+          </div>
+
+          <h3 className="monograph-card__title">{activeItem.label}</h3>
+
+          <div className="monograph-card__meta">
+            {activeItem.category && (
+              <span className="monograph-card__chip">
+                {formatCategory(activeItem.category, uiLang)}
+              </span>
+            )}
+            {activeItem.region && (
+              <span className="monograph-card__chip">
+                {activeItem.region}
+                {activeItemZone ? ` · ${activeItemZone}` : ''}
+              </span>
+            )}
+            <span className="monograph-card__sitelinks">
+              <strong>{activeItem.sitelinks}</strong> {t.sitelinksLabel}
+            </span>
+          </div>
+
+          {/* Live Lead Extract from English Wikipedia REST API */}
+          {summaryLoading ? (
+            <p className="monograph-card__extract monograph-card__extract--loading">
+              {copy.loadingSummary}
+            </p>
+          ) : (
+            wikiSummary && <p className="monograph-card__extract">{wikiSummary}</p>
+          )}
+
+          {/* 4-Edition Cross-Language Coverage Matrix */}
+          <div className="edition-matrix" aria-label="Coverage across Nigerian Wikipedias">
+            {EDITIONS.map((ed) => {
+              const edState = activeItem.state[ed];
+              const mod = getEditionMod(edState);
+              const isCurrent = ed === lang;
+
+              return (
+                <span
+                  key={ed}
+                  className={`edition-matrix__cell edition-matrix__cell--${mod} ${
+                    isCurrent ? 'edition-matrix__cell--current' : ''
+                  }`}
+                >
+                  {ed.toUpperCase()}
+                </span>
+              );
+            })}
+          </div>
+
+          {/* Primary Editorial Action Bar */}
+          {activeItem.qid && (
+            <div className="monograph-card__cta-row">
+              <a
+                className="map-popup__edit-btn"
+                href={getEditButtonUrl(activeItem, lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                </svg>
+                <span>{t.editArticle ?? 'Edit'}</span>
+              </a>
+
+              <button
+                type="button"
+                className={`map-popup__stub-btn ${stubCopied ? 'map-popup__stub-btn--copied' : ''}`}
+                onClick={handleCopyMonographStub}
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                <span>{stubCopied ? copy.copiedStub : copy.copyStub}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Reference Links */}
+          {activeItem.qid && (
+            <div className="monograph-card__links">
+              <a
+                className="map-popup__link map-popup__link--primary"
+                href={getTargetArticleUrl(activeItem, lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {lang.toUpperCase()} Wikipedia ↗
+              </a>
+              <a
+                className="map-popup__link"
+                href={getEnglishArticleUrl(activeItem)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                EN Wikipedia ↗
+              </a>
+              <a
+                className="map-popup__link"
+                href={`https://www.wikidata.org/wiki/${encodeURIComponent(activeItem.qid)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Wikidata ↗
+              </a>
+            </div>
+          )}
+        </aside>
       )}
 
       {/* Floating Sheet-Aware Gap Status Legend */}
@@ -1205,7 +1340,7 @@ export function MapView({
         </button>
 
         {legendExpanded && (
-          <ul className="map-legend__list" role="list">
+          <ul className="map-legend__list">
             {LEGEND_STATES.map((state) => (
               <li key={state} className="map-legend__item">
                 <span

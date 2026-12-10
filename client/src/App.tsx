@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { GapItem, Lang } from '@gapmap/shared';
+import { LANGS, type GapItem, type Lang } from '@gapmap/shared';
 import { BrandLogo } from './components/BrandLogo';
 import { Counters } from './components/Counters';
 import { LanguageMenu } from './components/LanguageMenu';
+import { LiveActivityToast, type LiveClosureEvent } from './components/LiveActivityToast';
 import { LoadingScreen } from './components/LoadingScreen';
 import { MapView } from './components/MapView';
 import { MOCK_ITEMS } from './data/mockItems';
@@ -18,17 +19,22 @@ const SNAP_HEIGHTS_VH: Record<SheetSnap, number> = {
   full: 88,
 };
 
+function isValidLang(value: unknown): value is Lang {
+  return typeof value === 'string' && LANGS.includes(value as Lang);
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>('ha');
   const [uiLang, setUiLang] = useState<UiLang>('en');
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    return localStorage.getItem('gapmap-theme') === 'light' ? 'light' : 'dark';
+    return localStorage.getItem('gapmap-theme') === 'dark' ? 'dark' : 'light';
   });
   const [items, setItems] = useState<GapItem[]>(MOCK_ITEMS);
   const [isLoading, setIsLoading] = useState(true);
   const [isLiveConnected, setIsLiveConnected] = useState(false);
   const [selectedQid, setSelectedQid] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const [liveEvent, setLiveEvent] = useState<LiveClosureEvent | null>(null);
 
   // Mobile bottom sheet state
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
@@ -93,7 +99,30 @@ export default function App() {
           if (msg?.type === 'snapshot' && Array.isArray(msg.items)) {
             setItems(msg.items);
           } else if (msg?.type === 'change') {
-            setItems((current) => applyChange(current, msg));
+            setItems((current) => {
+              const next = applyChange(current, msg);
+              const qid: unknown = msg.qid;
+              const edition: unknown = msg.lang;
+
+              if (typeof qid === 'string' && isValidLang(edition)) {
+                const prevItem = current.find((it) => it.qid === qid);
+                const nextItem = next.find((it) => it.qid === qid);
+
+                if (
+                  nextItem &&
+                  prevItem?.state[edition] !== 'closed' &&
+                  nextItem.state[edition] === 'closed'
+                ) {
+                  setLiveEvent({
+                    id: Date.now(),
+                    item: nextItem,
+                    edition,
+                  });
+                }
+              }
+
+              return next;
+            });
           }
         } catch {
           // Ignore malformed frames
@@ -177,6 +206,13 @@ export default function App() {
     }
   };
 
+  const handleSelectRegion = (region: string | null) => {
+    setSelectedRegion(region);
+    if (region && sheetSnap === 'full') {
+      setSheetSnap('half');
+    }
+  };
+
   const activeHeightVh = dragHeightVh ?? SNAP_HEIGHTS_VH[sheetSnap];
 
   return (
@@ -205,7 +241,10 @@ export default function App() {
         />
       </header>
 
-      <div className="app__body">
+      <div
+        className="app__body"
+        style={{ '--sheet-height': `${activeHeightVh}dvh` } as React.CSSProperties}
+      >
         <MapView
           items={items}
           lang={lang}
@@ -214,20 +253,22 @@ export default function App() {
           selectedItem={selectedItem}
           onSelectItem={handleSelectItem}
           selectedRegion={selectedRegion}
-          onSelectRegion={(region) => {
-            setSelectedRegion(region);
-            if (region && sheetSnap === 'full') {
-              setSheetSnap('half');
-            }
-          }}
+          onSelectRegion={handleSelectRegion}
           resetLabel={t.resetView}
           sheetHeightVh={activeHeightVh}
         />
 
-        <aside
-          className={`panel ${dragHeightVh !== null ? 'panel--dragging' : ''}`}
-          style={{ '--sheet-height': `${activeHeightVh}dvh` } as React.CSSProperties}
-        >
+        <LiveActivityToast
+          event={liveEvent}
+          uiLang={uiLang}
+          onInspect={(item) => {
+            setLang(liveEvent?.edition ?? lang);
+            handleSelectItem(item);
+          }}
+          onDismiss={() => setLiveEvent(null)}
+        />
+
+        <aside className={`panel ${dragHeightVh !== null ? 'panel--dragging' : ''}`}>
           {/* Mobile Drag Handle */}
           <div
             className="panel__drag-zone"
@@ -258,7 +299,11 @@ export default function App() {
             selectedItem={selectedItem}
             onSelectItem={handleSelectItem}
             selectedRegion={selectedRegion}
+            onSelectRegion={(region) => handleSelectRegion(region)}
             onClearRegion={() => setSelectedRegion(null)}
+            onSearchFocus={() => {
+              if (sheetSnap === 'peek') setSheetSnap('half');
+            }}
           />
         </aside>
       </div>
