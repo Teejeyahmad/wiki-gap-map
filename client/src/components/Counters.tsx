@@ -19,7 +19,7 @@ const PANEL_MICROCOPY: Record<
   }
 > = {
   en: {
-    coverageLabel: 'Edition coverage',
+    coverageLabel: 'Coverage',
     coveredWord: 'covered',
     topStatesTitle: 'Top gap states',
     allCategories: 'All',
@@ -35,25 +35,25 @@ const PANEL_MICROCOPY: Record<
     sortAlpha: 'A–Z',
   },
   yo: {
-    coverageLabel: 'Ìbòrí ẹ̀dà',
+    coverageLabel: 'Ìbòrí',
     coveredWord: 'ti parí',
-    topStatesTitle: 'Ìpínlẹ̀ tó ní àlàfo jù',
+    topStatesTitle: 'Ìpínlẹ̀ tó ní àlàfo',
     allCategories: 'Gbogbo',
     sortSitelinks: 'Ìjápọ̀ ↓',
     sortAlpha: 'A–Z',
   },
   ig: {
-    coverageLabel: 'Mkpuchi mbipụta',
+    coverageLabel: 'Mkpuchi',
     coveredWord: 'emechiri',
-    topStatesTitle: 'Steeti nwere oghere kacha',
+    topStatesTitle: 'Steeti nwere oghere',
     allCategories: 'Niile',
     sortSitelinks: 'Njikọ ↓',
     sortAlpha: 'A–Z',
   },
   pcm: {
-    coverageLabel: 'Edition coverage',
+    coverageLabel: 'Coverage',
     coveredWord: 'don cover',
-    topStatesTitle: 'States with pass gap',
+    topStatesTitle: 'Top gap states',
     allCategories: 'All',
     sortSitelinks: 'Sitelinks ↓',
     sortAlpha: 'A–Z',
@@ -138,7 +138,7 @@ export function Counters({
     return result;
   }, [regionScopedItems, lang]);
 
-  // Coverage percentages for the segmented Wikimedia progress bar
+  // Coverage percentages for the slim segmented Wikimedia progress bar
   const coverageStats = useMemo(() => {
     const covered = counts.existing + counts.closed;
     const confirmed = counts.confirmed;
@@ -241,15 +241,27 @@ export function Counters({
 
   return (
     <div className="panel-content">
-      {/* Segmented Wikimedia Coverage Bar */}
-      <div className="coverage-card">
-        <div className="coverage-card__header">
-          <span className="coverage-card__title">
-            {selectedRegion ? selectedRegion : copy.coverageLabel}
-          </span>
-          <span className="coverage-card__stat">
+      {/* 1. Compact Coverage + Top States Strip */}
+      <div className="coverage-strip">
+        <div className="coverage-strip__top">
+          <span className="coverage-strip__stat">
+            <span className="coverage-strip__scope">
+              {selectedRegion ? selectedRegion : copy.coverageLabel}:
+            </span>{' '}
             <strong>{coverageStats.percent}%</strong> {copy.coveredWord}
           </span>
+
+          {!selectedRegion && topGapStates.length > 0 && (
+            <button
+              type="button"
+              className={`leaderboard-pill-btn ${showLeaderboard ? 'leaderboard-pill-btn--open' : ''}`}
+              aria-expanded={showLeaderboard}
+              onClick={() => setShowLeaderboard((prev) => !prev)}
+            >
+              <span>{copy.topStatesTitle}</span>
+              <span aria-hidden="true">{showLeaderboard ? '▴' : '▾'}</span>
+            </button>
+          )}
         </div>
 
         <div
@@ -272,107 +284,7 @@ export function Counters({
         </div>
       </div>
 
-      {/* Active State Polygon Filter Banner */}
-      {selectedRegion && (
-        <div className="region-filter-banner" role="status">
-          <span className="region-filter-banner__text">
-            <span className="region-filter-banner__label">{t.regionLabel}:</span>{' '}
-            <strong>{selectedRegion}</strong>
-          </span>
-          <button
-            type="button"
-            className="region-filter-banner__clear"
-            onClick={onClearRegion}
-            aria-label={t.clearRegion}
-            title={t.clearRegion}
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {/* Collapsible Top Gap States Leaderboard (when viewing all of Nigeria) */}
-      {!selectedRegion && topGapStates.length > 0 && (
-        <div className="leaderboard">
-          <button
-            type="button"
-            className="leaderboard__toggle"
-            aria-expanded={showLeaderboard}
-            onClick={() => setShowLeaderboard((prev) => !prev)}
-          >
-            <span>{copy.topStatesTitle}</span>
-            <span className="leaderboard__chevron" aria-hidden="true">
-              {showLeaderboard ? '▴' : '▾'}
-            </span>
-          </button>
-
-          {showLeaderboard && (
-            <div className="leaderboard__grid">
-              {topGapStates.map((st) => (
-                <button
-                  key={st.label}
-                  type="button"
-                  className="leaderboard__chip"
-                  onClick={() => onSelectRegion?.(st.label)}
-                  disabled={!onSelectRegion}
-                >
-                  <span className="leaderboard__state">{st.label}</span>
-                  <span className="leaderboard__badge">{st.open}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Interactive Status Filter Rows */}
-      <ul className="counters" role="list">
-        {STATE_KEYS.map((state) => {
-          const active = statusFilter === state;
-          return (
-            <li key={state}>
-              <button
-                type="button"
-                className={`counter-btn ${active ? 'counter-btn--active' : ''}`}
-                aria-pressed={active}
-                onClick={() => toggleFilter(state)}
-              >
-                <span className="counter-btn__label">
-                  <span className="dot" style={{ background: `var(--state-${state})` }} />
-                  {t.states[state]}
-                </span>
-                <strong className="counter-btn__count">{counts[state]}</strong>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Horizontal Category Filter Pills */}
-      {topCategories.length > 0 && (
-        <div className="category-strip" role="group" aria-label="Filter by category">
-          <button
-            type="button"
-            className={`category-chip ${activeCategory === 'all' ? 'category-chip--active' : ''}`}
-            onClick={() => setCategoryFilter('all')}
-          >
-            {copy.allCategories}
-          </button>
-          {topCategories.map(({ key, count }) => (
-            <button
-              key={key}
-              type="button"
-              className={`category-chip ${activeCategory === key ? 'category-chip--active' : ''}`}
-              onClick={() => setCategoryFilter((prev) => (prev === key ? 'all' : key))}
-            >
-              <span>{formatCategory(key, uiLang)}</span>
-              <span className="category-chip__count">{count}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Live Search Input + Sort Toggle */}
+      {/* 2. Pinned Search Input + Sort Toggle (Always Visible at Top) */}
       <div className="panel-search">
         <div className="panel-search__row">
           <div className="panel-search__field">
@@ -431,47 +343,137 @@ export function Counters({
         )}
       </div>
 
-      {/* Scrollable Interactive Item List */}
-      <ul className="item-list" role="list">
-        {filteredItems.length === 0 ? (
-          <li className="item-list__empty">{t.noResults}</li>
-        ) : (
-          filteredItems.map((item) => {
-            const itemState = item.state[lang];
-            const isSelected = selectedItem?.qid === item.qid;
+      {/* 3. Unified Scroll Area: Filters + Item List Move Smoothly Together */}
+      <div className="panel-scroll-area">
+        {/* Active State Polygon Filter Banner */}
+        {selectedRegion && (
+          <div className="region-filter-banner" role="status">
+            <span className="region-filter-banner__text">
+              <span className="region-filter-banner__label">{t.regionLabel}:</span>{' '}
+              <strong>{selectedRegion}</strong>
+            </span>
+            <button
+              type="button"
+              className="region-filter-banner__clear"
+              onClick={onClearRegion}
+              aria-label={t.clearRegion}
+              title={t.clearRegion}
+            >
+              ×
+            </button>
+          </div>
+        )}
 
+        {/* Expandable Top Gap States Grid */}
+        {!selectedRegion && showLeaderboard && topGapStates.length > 0 && (
+          <div className="leaderboard__grid">
+            {topGapStates.map((st) => (
+              <button
+                key={st.label}
+                type="button"
+                className="leaderboard__chip"
+                onClick={() => {
+                  onSelectRegion?.(st.label);
+                  setShowLeaderboard(false);
+                }}
+                disabled={!onSelectRegion}
+              >
+                <span className="leaderboard__state">{st.label}</span>
+                <span className="leaderboard__badge">{st.open}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Single-Row Horizontal Status Filter Pills */}
+        <ul className="counters" role="list">
+          {STATE_KEYS.map((state) => {
+            const active = statusFilter === state;
             return (
-              <li key={item.qid}>
+              <li key={state}>
                 <button
                   type="button"
-                  className={`item-card ${isSelected ? 'item-card--selected' : ''}`}
-                  onClick={() => handleCardClick(item)}
+                  className={`counter-btn ${active ? 'counter-btn--active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => toggleFilter(state)}
                 >
-                  <div className="item-card__top">
-                    <span className="item-card__title">
-                      <span className="dot" style={{ background: `var(--state-${itemState})` }} />
-                      {item.label}
-                    </span>
-                    <span className="item-card__qid">{item.qid}</span>
-                  </div>
-
-                  <div className="item-card__meta">
-                    {item.category && (
-                      <span className="item-card__tag">
-                        {formatCategory(item.category, uiLang)}
-                      </span>
-                    )}
-                    {item.region && <span className="item-card__region">· {item.region}</span>}
-                    <span className="item-card__sitelinks">
-                      {item.sitelinks} {t.sitelinksLabel}
-                    </span>
-                  </div>
+                  <span className="dot" style={{ background: `var(--state-${state})` }} />
+                  <span className="counter-btn__label">{t.states[state]}</span>
+                  <strong className="counter-btn__count">{counts[state]}</strong>
                 </button>
               </li>
             );
-          })
+          })}
+        </ul>
+
+        {/* Single-Row Horizontal Category Filter Pills */}
+        {topCategories.length > 0 && (
+          <div className="category-strip" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              className={`category-chip ${activeCategory === 'all' ? 'category-chip--active' : ''}`}
+              aria-pressed={activeCategory === 'all'}
+              onClick={() => setCategoryFilter('all')}
+            >
+              {copy.allCategories}
+            </button>
+            {topCategories.map(({ key, count }) => (
+              <button
+                key={key}
+                type="button"
+                className={`category-chip ${activeCategory === key ? 'category-chip--active' : ''}`}
+                aria-pressed={activeCategory === key}
+                onClick={() => setCategoryFilter((prev) => (prev === key ? 'all' : key))}
+              >
+                <span>{formatCategory(key, uiLang)}</span>
+                <span className="category-chip__count">{count}</span>
+              </button>
+            ))}
+          </div>
         )}
-      </ul>
+
+        {/* Interactive Item Cards */}
+        <ul className="item-list" role="list">
+          {filteredItems.length === 0 ? (
+            <li className="item-list__empty">{t.noResults}</li>
+          ) : (
+            filteredItems.map((item) => {
+              const itemState = item.state[lang];
+              const isSelected = selectedItem?.qid === item.qid;
+
+              return (
+                <li key={item.qid}>
+                  <button
+                    type="button"
+                    className={`item-card ${isSelected ? 'item-card--selected' : ''}`}
+                    onClick={() => handleCardClick(item)}
+                  >
+                    <div className="item-card__top">
+                      <span className="item-card__title">
+                        <span className="dot" style={{ background: `var(--state-${itemState})` }} />
+                        {item.label}
+                      </span>
+                      <span className="item-card__qid">{item.qid}</span>
+                    </div>
+
+                    <div className="item-card__meta">
+                      {item.category && (
+                        <span className="item-card__tag">
+                          {formatCategory(item.category, uiLang)}
+                        </span>
+                      )}
+                      {item.region && <span className="item-card__region">· {item.region}</span>}
+                      <span className="item-card__sitelinks">
+                        {item.sitelinks} {t.sitelinksLabel}
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </div>
     </div>
   );
 }
