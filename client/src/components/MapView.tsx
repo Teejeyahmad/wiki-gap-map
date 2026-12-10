@@ -111,12 +111,13 @@ function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
 }
 
 /**
- * Pure viewport padding calculator so MapLibre never interrupts camera transitions.
+ * Computes padding strictly against the canvas's actual rendered height/width
+ * so MapLibre always retains at least 160px x 120px of drawable map area.
  */
 function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40): PaddingOptions {
   const canvas = map.getCanvas();
-  const width = canvas.clientWidth || window.innerWidth;
-  const height = canvas.clientHeight || window.innerHeight;
+  const width = Math.max(120, canvas.clientWidth || window.innerWidth);
+  const height = Math.max(160, canvas.clientHeight || window.innerHeight);
   const isMobile = window.innerWidth <= MOBILE_BREAKPOINT_PX;
 
   if (!isMobile) {
@@ -125,15 +126,15 @@ function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40):
     return { top: padY, bottom: Math.min(32, padY), left: padX, right: padX };
   }
 
-  // Always reserve at least 140px of unobstructed canvas height
-  const maxVerticalPad = Math.max(0, height - 140);
+  const maxVerticalPad = Math.max(0, height - 160);
   const safeTop = Math.max(
     0,
-    Math.min(Math.max(Math.round(extraTop), 56), Math.floor(maxVerticalPad * 0.3)),
+    Math.min(Math.max(Math.round(extraTop), 48), Math.floor(maxVerticalPad * 0.35)),
   );
-  const desiredBottom = Math.round((window.innerHeight * sheetHeightVh) / 100) + 12;
+  const effectiveSheetVh = Math.min(Math.max(sheetHeightVh, 15), 52);
+  const desiredBottom = Math.round((height * effectiveSheetVh) / 100) + 12;
   const safeBottom = Math.max(0, Math.min(desiredBottom, Math.max(0, maxVerticalPad - safeTop)));
-  const safeHorizontal = Math.max(0, Math.min(20, Math.floor(width * 0.1)));
+  const safeHorizontal = Math.max(0, Math.min(16, Math.floor((width - 120) / 2)));
 
   return {
     top: safeTop,
@@ -141,6 +142,34 @@ function getSafePadding(map: MapLibreMap, sheetHeightVh: number, extraTop = 40):
     left: safeHorizontal,
     right: safeHorizontal,
   };
+}
+
+/**
+ * Syncs canvas size before fitting bounds and guards against tight mobile viewports.
+ */
+function safeFitBounds(
+  map: MapLibreMap,
+  bounds: LngLatBoundsLike,
+  sheetHeightVh: number,
+  extraTop = 32,
+  duration = 650,
+  maxZoom?: number,
+): void {
+  map.resize();
+  const padding = getSafePadding(map, sheetHeightVh, extraTop);
+  try {
+    map.fitBounds(bounds, {
+      padding,
+      duration,
+      ...(maxZoom !== undefined ? { maxZoom } : {}),
+    });
+  } catch {
+    map.fitBounds(bounds, {
+      padding: 16,
+      duration,
+      ...(maxZoom !== undefined ? { maxZoom } : {}),
+    });
+  }
 }
 
 function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en'): string {
@@ -292,6 +321,7 @@ export function MapView({
   const activePopupPropsRef = useRef<Record<string, unknown> | null>(null);
   const isPopupPinnedRef = useRef(false);
   const selectedStateIdRef = useRef<string | number | null>(null);
+  const skipNextRegionResetRef = useRef(false);
   const sheetHeightRef = useRef(sheetHeightVh);
   const uiLangRef = useRef<UiLang>(uiLang);
   const langRef = useRef<Lang>(lang);
@@ -539,6 +569,19 @@ export function MapView({
         },
       });
 
+      // Invisible 18px touch hit-target so mobile finger taps easily hit markers
+      map.addLayer({
+        id: 'items-dots-hit',
+        type: 'circle',
+        source: ITEMS_SOURCE_ID,
+        filter: ['!=', ['get', 'state'], 'existing'],
+        paint: {
+          'circle-radius': 18,
+          'circle-color': '#000000',
+          'circle-opacity': 0,
+        },
+      });
+
       // Static selection ring around the active item pin
       map.addLayer({
         id: 'items-dots-selected',
@@ -554,11 +597,7 @@ export function MapView({
       });
 
       // Fit initial view once canvas has its true measured dimensions
-      map.resize();
-      map.fitBounds(NIGERIA_BOUNDS, {
-        padding: getSafePadding(map, sheetHeightRef.current, 32),
-        duration: 0,
-      });
+      safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 0);
 
       // State hover highlight
       map.on('mousemove', 'nigeria-states-fill', (e) => {
@@ -588,9 +627,11 @@ export function MapView({
         setHoveredState(null);
       });
 
-      // Click state polygon -> zoom into full unclipped state AND filter side panel
+      // Click/tap state polygon -> zoom into state AND filter side panel
       map.on('click', 'nigeria-states-fill', (e) => {
-        const hitDots = map.queryRenderedFeatures(e.point, { layers: ['items-dots'] });
+        const hitDots = map.queryRenderedFeatures(e.point, {
+          layers: ['items-dots-hit', 'items-dots'],
+        });
         if (hitDots.length > 0) return;
 
         const clickedFeature = e.features?.[0] as Feature<Geometry> | undefined;
@@ -625,21 +666,12 @@ export function MapView({
 
         const bounds = getFeatureBounds(fullFeature);
         if (bounds) {
-          const targetSheetVh =
-            window.innerWidth <= MOBILE_BREAKPOINT_PX && sheetHeightRef.current > 60
-              ? 52
-              : sheetHeightRef.current;
-
-          map.fitBounds(bounds, {
-            padding: getSafePadding(map, targetSheetVh, 48),
-            duration: 650,
-            maxZoom: 9.5,
-          });
+          safeFitBounds(map, bounds, sheetHeightRef.current, 48, 650, 9.5);
         }
       });
 
-      // Pin hover preview
-      map.on('mousemove', 'items-dots', (e) => {
+      // Pin hover preview (desktop pointer)
+      map.on('mousemove', 'items-dots-hit', (e) => {
         const feature = e.features?.[0];
         if (!feature || feature.geometry.type !== 'Point') return;
 
@@ -659,17 +691,25 @@ export function MapView({
         }
       });
 
-      map.on('mouseleave', 'items-dots', () => {
+      map.on('mouseleave', 'items-dots-hit', () => {
         map.getCanvas().style.cursor = '';
         scheduleClose();
       });
 
-      // Click/tap pin to lock popup open
-      map.on('click', 'items-dots', (e) => {
+      // Click/tap pin -> select item so mobile & desktop both zoom in and lock popup
+      map.on('click', 'items-dots-hit', (e) => {
         const feature = e.features?.[0];
         if (!feature || feature.geometry.type !== 'Point') return;
 
-        activePinId = String(feature.properties?.qid ?? feature.id ?? '');
+        const qid = String(feature.properties?.qid ?? '');
+        activePinId = qid || String(feature.id ?? '');
+
+        const matchedItem = itemsRef.current.find((item) => item.qid === qid);
+        if (matchedItem && onSelectItemRef.current) {
+          onSelectItemRef.current({ ...matchedItem });
+          return;
+        }
+
         openPinPopup(
           feature.geometry.coordinates.slice() as [number, number],
           feature.properties ?? {},
@@ -677,9 +717,11 @@ export function MapView({
         );
       });
 
-      // Click empty map space to dismiss pinned popup
+      // Click/tap empty map space to dismiss pinned popup
       map.on('click', (e) => {
-        const hitDots = map.queryRenderedFeatures(e.point, { layers: ['items-dots'] });
+        const hitDots = map.queryRenderedFeatures(e.point, {
+          layers: ['items-dots-hit', 'items-dots'],
+        });
         if (hitDots.length === 0 && isPopupPinnedRef.current) {
           closePopup();
         }
@@ -736,12 +778,14 @@ export function MapView({
       selectedStateIdRef.current = null;
     }
 
+    if (skipNextRegionResetRef.current) {
+      skipNextRegionResetRef.current = false;
+      return;
+    }
+
     if (!selectedItem && zoomedState !== null) {
       setZoomedState(null);
-      map.fitBounds(NIGERIA_BOUNDS, {
-        padding: getSafePadding(map, sheetHeightRef.current, 32),
-        duration: 650,
-      });
+      safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
     }
   }, [ready, selectedRegion, selectedItem, zoomedState]);
 
@@ -853,7 +897,7 @@ export function MapView({
     source?.setData(toGeoJson(items, lang));
   }, [ready, items, lang]);
 
-  // Fly smoothly to selected item on every click (desktop & mobile)
+  // Fly smoothly to selected item on desktop & mobile after sheet collapse settles
   useEffect(() => {
     const map = mapRef.current;
     const popup = popupRef.current;
@@ -878,24 +922,31 @@ export function MapView({
     isPopupPinnedRef.current = true;
     activePopupPropsRef.current = popupProps;
 
-    const targetSheetVh =
-      window.innerWidth <= MOBILE_BREAKPOINT_PX && sheetHeightRef.current > 60
-        ? 52
-        : sheetHeightRef.current;
+    const rafId = window.requestAnimationFrame(() => {
+      map.resize();
+      const targetSheetVh =
+        window.innerWidth <= MOBILE_BREAKPOINT_PX
+          ? Math.min(sheetHeightRef.current, 45)
+          : sheetHeightRef.current;
 
-    map.flyTo({
-      center: coords,
-      zoom: Math.max(map.getZoom(), 11.5),
-      speed: 1.5,
-      curve: 1.2,
-      padding: getSafePadding(map, targetSheetVh, 88),
-      essential: true,
+      map.flyTo({
+        center: coords,
+        zoom: Math.max(map.getZoom(), 11.5),
+        speed: 1.5,
+        curve: 1.2,
+        padding: getSafePadding(map, targetSheetVh, 88),
+        essential: true,
+      });
+
+      popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current));
+      if (!popup.isOpen()) {
+        popup.addTo(map);
+      }
     });
 
-    popup.setLngLat(coords).setHTML(buildItemPopupHTML(popupProps, uiLangRef.current));
-    if (!popup.isOpen()) {
-      popup.addTo(map);
-    }
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
   }, [ready, selectedItem]);
 
   // Re-translate an already-open popup immediately when uiLang, lang, or items change
@@ -930,6 +981,7 @@ export function MapView({
   }, [ready, uiLang, lang, items]);
 
   const handleResetView = () => {
+    skipNextRegionResetRef.current = true;
     setZoomedState(null);
     onSelectItem?.(null);
     onSelectRegion?.(null);
@@ -946,10 +998,7 @@ export function MapView({
     }
 
     if (mapRef.current) {
-      mapRef.current.fitBounds(NIGERIA_BOUNDS, {
-        padding: getSafePadding(mapRef.current, sheetHeightRef.current, 32),
-        duration: 650,
-      });
+      safeFitBounds(mapRef.current, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
     }
   };
 
