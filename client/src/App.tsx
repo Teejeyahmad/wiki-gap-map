@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GapItem, Lang } from '@gapmap/shared';
 import { Counters } from './components/Counters';
 import { LanguageMenu } from './components/LanguageMenu';
@@ -11,9 +11,9 @@ import { UI_STRINGS, type UiLang } from './lib/uiStrings';
 type SheetSnap = 'peek' | 'half' | 'full';
 
 const SNAP_HEIGHTS_VH: Record<SheetSnap, number> = {
-  peek: 22, // Handle + edition header + status filter chips
-  half: 52, // Search + item list + top half of map visible
-  full: 88, // Full-screen item browsing
+  peek: 22,
+  half: 52,
+  full: 88,
 };
 
 export default function App() {
@@ -22,27 +22,89 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     return localStorage.getItem('gapmap-theme') === 'light' ? 'light' : 'dark';
   });
-  const [items, setItems] = useState(MOCK_ITEMS);
+  const [items, setItems] = useState<GapItem[]>(MOCK_ITEMS);
   const [selectedQid, setSelectedQid] = useState<string | null>(null);
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
   // Mobile bottom sheet state
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
   const [dragHeightVh, setDragHeightVh] = useState<number | null>(null);
   const dragStartRef = useRef<{ y: number; startVh: number } | null>(null);
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
+  // 1. Existing theme sync effect (KEEP THIS)
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('gapmap-theme', theme);
   }, [theme]);
 
+  // 2. NEW: Hydrate initial items from backend + subscribe to live WebSocket updates
+  useEffect(() => {
+    let disposed = false;
+    let socket: WebSocket | null = null;
+    let retryTimer: number | null = null;
+    let retryDelay = 1000;
+
+    fetch('/api/items')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((serverItems: GapItem[]) => {
+        if (!disposed && Array.isArray(serverItems) && serverItems.length > 0) {
+          setItems(serverItems);
+        }
+      })
+      .catch(() => {
+        // Keep MOCK_ITEMS fallback if backend server is not running yet
+      });
+
+    const connect = () => {
+      if (disposed) return;
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+      socket.onopen = () => {
+        retryDelay = 1000;
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg?.type === 'change') {
+            setItems((current) => applyChange(current, msg));
+          }
+        } catch {
+          // Ignore malformed frames
+        }
+      };
+
+      socket.onclose = () => {
+        if (disposed) return;
+        retryTimer = window.setTimeout(() => {
+          retryDelay = Math.min(15_000, retryDelay * 2);
+          connect();
+        }, retryDelay);
+      };
+    };
+
+    connect();
+
+    return () => {
+      disposed = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      socket?.close();
+    };
+  }, []);
+
   const t = UI_STRINGS[uiLang];
 
-  // Derive selectedItem from latest items array so live state changes update the popup
   const selectedItem = selectedQid
     ? (items.find((item) => item.qid === selectedQid) ?? null)
     : null;
 
+  const totalVisibleGaps = useMemo(
+    () => items.filter((item) => item.state[lang] !== 'existing').length,
+    [items, lang]
+  );
+
+  // Optional local dev helper (keep or remove if using backend /api/demo/replay exclusively)
   function simulateClosedGap() {
     const open = items.filter((item) => item.state[lang] === 'open');
     const pick = open[Math.floor(Math.random() * open.length)];
@@ -58,7 +120,6 @@ export default function App() {
     );
   }
 
-  // Pointer drag handlers for the mobile bottom-sheet handle
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStartRef.current = {
@@ -83,7 +144,8 @@ export default function App() {
 
     const snaps: SheetSnap[] = ['peek', 'half', 'full'];
     const closest = snaps.reduce((best, candidate) =>
-      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) < Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
+      Math.abs(SNAP_HEIGHTS_VH[candidate] - currentVh) <
+      Math.abs(SNAP_HEIGHTS_VH[best] - currentVh)
         ? candidate
         : best,
     );
@@ -91,12 +153,13 @@ export default function App() {
   };
 
   const cycleSnap = () => {
-    setSheetSnap((prev) => (prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half'));
+    setSheetSnap((prev) =>
+      prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'half',
+    );
   };
 
   const handleSelectItem = (item: GapItem | null) => {
     setSelectedQid(item ? item.qid : null);
-    // Drop back to 'half' if user picked an item while sheet was full-screen
     if (item && sheetSnap === 'full') {
       setSheetSnap('half');
     }
@@ -114,7 +177,9 @@ export default function App() {
           uiLang={uiLang}
           onUiLangChange={setUiLang}
           theme={theme}
-          onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onThemeToggle={() =>
+            setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+          }
         />
       </header>
 
@@ -156,11 +221,19 @@ export default function App() {
           </div>
 
           <div className="panel__header">
-            <h2>
-              {lang.toUpperCase()} {t.wikipediaSuffix}
-            </h2>
+            <div className="panel__header-title">
+              <h2>
+                {lang.toUpperCase()} {t.wikipediaSuffix}
+              </h2>
+              <span className="panel__total-badge">{totalVisibleGaps}</span>
+            </div>
+
             {import.meta.env.DEV && (
-              <button type="button" className="button button--sm" onClick={simulateClosedGap}>
+              <button
+                type="button"
+                className="button button--sm"
+                onClick={simulateClosedGap}
+              >
                 {t.simulateClosed}
               </button>
             )}

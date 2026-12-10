@@ -18,7 +18,7 @@ export interface GapItem {
   category: string;
   lat: number;
   lng: number;
-  region: string | null;
+  region: string | null | undefined;
   sitelinks: number;
   state: Record<Lang, GapState>;
 }

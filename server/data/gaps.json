@@ -1,0 +1,5958 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-10T12:10:17.393Z",
+  "items": [
+    {
+      "qid": "Q733997",
+      "label": "Aso Rock",
+      "lat": 9.0833,
+      "lng": 7.5361,
+      "region": "FCT",
+      "category": "landmark",
+      "sitelinks": 34,
+      "state": {
+        "ha": "closed",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q3510738",
+      "label": "National Arts Theatre",
+      "lat": 6.4767,
+      "lng": 3.3692,
+      "region": "Lagos",
+      "category": "landmark",
+      "sitelinks": 19,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q5559560",
+      "label": "Gidan Makama Museum",
+      "lat": 11.9958,
+      "lng": 8.5167,
+      "region": "Kano",
+      "category": "museum",
+      "sitelinks": 12,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "closed"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q5139772",
+      "label": "Cocoa House",
+      "lat": 7.3878,
+      "lng": 3.8792,
+      "region": "Oyo",
+      "category": "landmark",
+      "sitelinks": 16,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "closed",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q6348963",
+      "label": "Kajuru Castle",
+      "lat": 10.3175,
+      "lng": 7.6744,
+      "region": "Kaduna",
+      "category": "landmark",
+      "sitelinks": 9,
+      "state": {
+        "ha": "open",
+        "yo": "closed",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q1458504",
+      "label": "University of Port Harcourt",
+      "lat": 4.9069,
+      "lng": 6.9175,
+      "region": "Rivers",
+      "category": "university",
+      "sitelinks": 25,
+      "state": {
+        "ha": "closed",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q18391802",
+      "label": "Ngwo Pine Forest",
+      "lat": 6.425,
+      "lng": 7.4286,
+      "region": "Enugu",
+      "category": "national park",
+      "sitelinks": 7,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q7079886",
+      "label": "Ogbunike Caves",
+      "lat": 6.1853,
+      "lng": 6.8764,
+      "region": "Anambra",
+      "category": "landmark",
+      "sitelinks": 15,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "closed"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q1421495",
+      "label": "Kainji Dam",
+      "lat": 9.8617,
+      "lng": 4.6131,
+      "region": "Niger",
+      "category": "landmark",
+      "sitelinks": 27,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "closed",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q640819",
+      "label": "Yankari National Park",
+      "lat": 9.75,
+      "lng": 10.5,
+      "region": "Bauchi",
+      "category": "national park",
+      "sitelinks": 33,
+      "state": {
+        "ha": "open",
+        "yo": "closed",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q743898",
+      "label": "Osun-Osogbo Sacred Grove",
+      "lat": 7.7564,
+      "lng": 4.5522,
+      "region": "Osun",
+      "category": "landmark",
+      "sitelinks": 52,
+      "state": {
+        "ha": "closed",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q5575436",
+      "label": "Gobarau Minaret",
+      "lat": 12.9908,
+      "lng": 7.6017,
+      "region": "Katsina",
+      "category": "landmark",
+      "sitelinks": 14,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:09:21.703Z"
+    },
+    {
+      "qid": "Q1169487",
+      "label": "University of Ibadan",
+      "category": "university",
+      "lat": 7.4433,
+      "lng": 3.9003,
+      "region": "Oyo",
+      "sitelinks": 28,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3509668",
+      "label": "University of Maiduguri",
+      "category": "university",
+      "lat": 11.804931635864,
+      "lng": 13.197004421913,
+      "region": "Borno",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3509297",
+      "label": "University of Abuja",
+      "category": "university",
+      "lat": 8.9803184891887,
+      "lng": 7.1802909068209,
+      "region": "FCT",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q742241",
+      "label": "Covenant University",
+      "category": "university",
+      "lat": 6.669936,
+      "lng": 3.157432,
+      "region": "Ogun",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3511498",
+      "label": "Bayero University, Kano",
+      "category": "university",
+      "lat": 11.98055556,
+      "lng": 8.47944444,
+      "region": "Kano",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5103051",
+      "label": "University of Port Harcourt",
+      "category": "university",
+      "lat": 4.9071710132793,
+      "lng": 6.9170773991198,
+      "region": "Rivers",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q653638",
+      "label": "Babcock University",
+      "category": "university",
+      "lat": 6.894,
+      "lng": 3.7187,
+      "region": "Ogun",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3509289",
+      "label": "University of Calabar",
+      "category": "university",
+      "lat": 4.95271,
+      "lng": 8.34059,
+      "region": "Cross River",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3509319",
+      "label": "Abia State University, Uturu",
+      "category": "university",
+      "lat": 5.8281748,
+      "lng": 7.3960036,
+      "region": "Abia",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3510835",
+      "label": "American University of Nigeria",
+      "category": "university",
+      "lat": 9.191132,
+      "lng": 12.499648,
+      "region": "Adamawa",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4680123",
+      "label": "Adamawa State University, Mubi",
+      "category": "university",
+      "lat": 10.281245,
+      "lng": 13.280169,
+      "region": "Adamawa",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4875157",
+      "label": "Baze University",
+      "category": "university",
+      "lat": 9.0074747380165,
+      "lng": 7.406444136347,
+      "region": "FCT",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5331946",
+      "label": "Ebonyi State University",
+      "category": "university",
+      "lat": 6.33333,
+      "lng": 8.1,
+      "region": "Ebonyi",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5440486",
+      "label": "Federal University of Technology Akure",
+      "category": "university",
+      "lat": 7.3037,
+      "lng": 5.1388,
+      "region": "Ondo",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6005644",
+      "label": "Imo State University",
+      "category": "university",
+      "lat": 5.5077273,
+      "lng": 7.0404302,
+      "region": "Imo",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16255327",
+      "label": "Bowen University",
+      "category": "university",
+      "lat": 7.6236297,
+      "lng": 4.1889662,
+      "region": "Osun",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4670504",
+      "label": "Abubakar Tafawa Balewa University",
+      "category": "university",
+      "lat": 10.3297704,
+      "lng": 9.8453553,
+      "region": "Bauchi",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4673678",
+      "label": "Achievers University",
+      "category": "university",
+      "lat": 7.174188,
+      "lng": 5.583249,
+      "region": "Ondo",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4702511",
+      "label": "Al-Hikmah University, Ilorin",
+      "category": "university",
+      "lat": 8.485446,
+      "lng": 4.506111,
+      "region": "Kwara",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4741757",
+      "label": "Ambrose Alli University",
+      "category": "university",
+      "lat": 6.744634,
+      "lng": 6.084552,
+      "region": "Edo",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5184436",
+      "label": "Crescent University",
+      "category": "university",
+      "lat": 7.1614643365088,
+      "lng": 3.3212503130452,
+      "region": "Ogun",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5474772",
+      "label": "Fountain University",
+      "category": "university",
+      "lat": 7.743853,
+      "lng": 4.546027,
+      "region": "Osun",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5581122",
+      "label": "Gombe State University",
+      "category": "university",
+      "lat": 10.304039,
+      "lng": 11.170303,
+      "region": "Gombe",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6345764",
+      "label": "Kaduna State University",
+      "category": "university",
+      "lat": 10.5036,
+      "lng": 7.4337,
+      "region": "Kaduna",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6966612",
+      "label": "Nasarawa State University",
+      "category": "university",
+      "lat": 8.8471,
+      "lng": 7.8776,
+      "region": "Nasarawa",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7032895",
+      "label": "Nigerian Defence Academy",
+      "category": "university",
+      "lat": 10.615721641923,
+      "lng": 7.3664959298425,
+      "region": "Kaduna",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q13140900",
+      "label": "Nnamdi Azikiwe University",
+      "category": "university",
+      "lat": 6.245897,
+      "lng": 7.119907,
+      "region": "Anambra",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q13601184",
+      "label": "Godfrey Okoye University",
+      "category": "university",
+      "lat": 6.4719,
+      "lng": 7.53216,
+      "region": "Enugu",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22080808",
+      "label": "Federal University, Otuoke",
+      "category": "university",
+      "lat": 4.798031,
+      "lng": 6.32121,
+      "region": "Bayelsa",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q24944536",
+      "label": "Yobe State University",
+      "category": "university",
+      "lat": 11.678,
+      "lng": 11.946,
+      "region": "Yobe",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1412551",
+      "label": "University of Jos",
+      "category": "university",
+      "lat": 9.9692,
+      "lng": 8.884,
+      "region": "Plateau",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4680121",
+      "label": "Adamawa State Polytechnic",
+      "category": "university",
+      "lat": 9.46694444,
+      "lng": 12.03277778,
+      "region": "Adamawa",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4688832",
+      "label": "Afe Babalola University",
+      "category": "university",
+      "lat": 7.670929,
+      "lng": 5.307051,
+      "region": "Ekiti",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4702002",
+      "label": "Akwa Ibom State University",
+      "category": "university",
+      "lat": 5.038614,
+      "lng": 7.91247,
+      "region": "Akwa Ibom",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4884154",
+      "label": "Bells University of Technology",
+      "category": "university",
+      "lat": 6.6828727496583,
+      "lng": 3.1858692903118,
+      "region": "Ogun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4890689",
+      "label": "Benue State University",
+      "category": "university",
+      "lat": 7.726538,
+      "lng": 8.556275,
+      "region": "Benue",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5322769",
+      "label": "Bingham University",
+      "category": "university",
+      "lat": 8.9566582618215,
+      "lng": 7.7001598075114,
+      "region": "Nasarawa",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6378037",
+      "label": "Al-Qalam University, Katsina",
+      "category": "university",
+      "lat": 12.941773579179,
+      "lng": 7.6015550038478,
+      "region": "Katsina",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6469794",
+      "label": "Ladoke Akintola University of Technology",
+      "category": "university",
+      "lat": 8.1333,
+      "lng": 4.2356,
+      "region": "Oyo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6472594",
+      "label": "Lagos Business School",
+      "category": "university",
+      "lat": 6.45,
+      "lng": 3.4,
+      "region": "Lagos",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7032755",
+      "label": "Niger Delta University",
+      "category": "university",
+      "lat": 4.9747118,
+      "lng": 6.1046353,
+      "region": "Bayelsa",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7078366",
+      "label": "Oduduwa University",
+      "category": "university",
+      "lat": 7.5010704840439,
+      "lng": 4.4527473424571,
+      "region": "Osun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7108022",
+      "label": "Osun State University",
+      "category": "university",
+      "lat": 7.7616469,
+      "lng": 4.6012166,
+      "region": "Osun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7129474",
+      "label": "Pan-Atlantic University",
+      "category": "university",
+      "lat": 6.4755735,
+      "lng": 3.8462184,
+      "region": "Lagos",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7896523",
+      "label": "University of Uyo",
+      "category": "university",
+      "lat": 5.053664,
+      "lng": 7.894804,
+      "region": "Akwa Ibom",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7987775",
+      "label": "Western Delta University",
+      "category": "university",
+      "lat": 5.9981127,
+      "lng": 5.6888094,
+      "region": "Delta",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q13140628",
+      "label": "Delta State University, Abraka",
+      "category": "university",
+      "lat": 6.51667,
+      "lng": 3.38611,
+      "region": "Lagos",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q15043613",
+      "label": "Prince Abubakar Audu University",
+      "category": "university",
+      "lat": 7.480942,
+      "lng": 7.187462,
+      "region": "Kogi",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16733761",
+      "label": "Lead City University",
+      "category": "university",
+      "lat": 7.3275555681954,
+      "lng": 3.8764195386309,
+      "region": "Oyo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16838161",
+      "label": "Federal University of Petroleum Resource Effurun",
+      "category": "university",
+      "lat": 5.5624,
+      "lng": 5.78,
+      "region": "Delta",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16852238",
+      "label": "Kano University of Science and Technology",
+      "category": "university",
+      "lat": 11.783333333333,
+      "lng": 8.8333333333333,
+      "region": "Kano",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16957865",
+      "label": "Nile University of Nigeria",
+      "category": "university",
+      "lat": 9.01389,
+      "lng": 7.3965,
+      "region": "FCT",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17109279",
+      "label": "Olusegun Agagu University of Science and Technology",
+      "category": "university",
+      "lat": 6.5025,
+      "lng": 4.7795,
+      "region": "Ondo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17929189",
+      "label": "Federal University Gashua",
+      "category": "university",
+      "lat": 12.8758,
+      "lng": 11.012,
+      "region": "Yobe",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18354920",
+      "label": "Federal University Lokoja",
+      "category": "university",
+      "lat": 7.8521469135563,
+      "lng": 6.6849657611212,
+      "region": "Kogi",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22079793",
+      "label": "Anchor University",
+      "category": "university",
+      "lat": 6.8298361,
+      "lng": 3.4756138,
+      "region": "Ogun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22079989",
+      "label": "Mountain Top University",
+      "category": "university",
+      "lat": 6.7349067,
+      "lng": 3.4144299,
+      "region": "Ogun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q23216911",
+      "label": "Lagos State University of Science and Technology",
+      "category": "university",
+      "lat": 6.6452769582365,
+      "lng": 3.5177215665389,
+      "region": "Lagos",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25041230",
+      "label": "Federal University, Dutsin-Ma",
+      "category": "university",
+      "lat": 12.47280025,
+      "lng": 7.48600006,
+      "region": "Katsina",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30260381",
+      "label": "Federal University of Kashere",
+      "category": "university",
+      "lat": 9.9158305555556,
+      "lng": 11.006819444444,
+      "region": "Gombe",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30681467",
+      "label": "Coal City University",
+      "category": "university",
+      "lat": 6.4617253392779,
+      "lng": 7.5847408260344,
+      "region": "Enugu",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4681526",
+      "label": "Adekunle Ajasin University",
+      "category": "university",
+      "lat": 7.479234,
+      "lng": 5.748411,
+      "region": "Ondo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7675831",
+      "label": "Tai Solarin University of Education",
+      "category": "university",
+      "lat": 6.79281,
+      "lng": 3.93049,
+      "region": "Ogun",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7895014",
+      "label": "Ekiti State University",
+      "category": "university",
+      "lat": 7.72117,
+      "lng": 5.25753,
+      "region": "Ekiti",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4667533",
+      "label": "Abia State Polytechnic",
+      "category": "university",
+      "lat": 5.1282604,
+      "lng": 7.3624921,
+      "region": "Abia",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4689798",
+      "label": "African University of Science and Technology",
+      "category": "university",
+      "lat": 9.0014037586727,
+      "lng": 7.4227613705909,
+      "region": "FCT",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4699675",
+      "label": "Ajayi Crowther University",
+      "category": "university",
+      "lat": 7.8498477462485,
+      "lng": 3.9485235236197,
+      "region": "Oyo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4986806",
+      "label": "Bukar Abba Ibrahim University",
+      "category": "university",
+      "lat": 11.9747788,
+      "lng": 9.9680627,
+      "region": "Jigawa",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5019318",
+      "label": "Caleb University",
+      "category": "university",
+      "lat": 6.669472,
+      "lng": 3.638606,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5380877",
+      "label": "Enugu State University of Science and Technology",
+      "category": "university",
+      "lat": 6.3101592704329,
+      "lng": 7.5254309511951,
+      "region": "Enugu",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5440485",
+      "label": "Federal University of Technology Owerri",
+      "category": "university",
+      "lat": 5.3938730846075,
+      "lng": 6.9859598539687,
+      "region": "Imo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6974654",
+      "label": "National Open University of Nigeria",
+      "category": "university",
+      "lat": 9.0185277777778,
+      "lng": 7.408,
+      "region": "FCT",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7312455",
+      "label": "Renaissance University",
+      "category": "university",
+      "lat": 6.31,
+      "lng": 7.557,
+      "region": "Enugu",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7338305",
+      "label": "Rivers State University of Science and Technology",
+      "category": "university",
+      "lat": 4.7982,
+      "lng": 6.9804,
+      "region": "Rivers",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7921393",
+      "label": "Veritas University, Abuja",
+      "category": "university",
+      "lat": 9.2907,
+      "lng": 7.41642,
+      "region": "FCT",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7984021",
+      "label": "Wesley University",
+      "category": "university",
+      "lat": 7.1084420380814,
+      "lng": 4.816735598416,
+      "region": "Ondo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q13140622",
+      "label": "University of Cross River State",
+      "category": "university",
+      "lat": 4.927361,
+      "lng": 8.333319,
+      "region": "Cross River",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16734211",
+      "label": "Kwara State University",
+      "category": "university",
+      "lat": 8.7307263370945,
+      "lng": 4.4665574284712,
+      "region": "Kwara",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16979436",
+      "label": "Gregory University",
+      "category": "university",
+      "lat": 5.8315569324104,
+      "lng": 7.418922738624,
+      "region": "Abia",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17105410",
+      "label": "Federal University of Technology Minna",
+      "category": "university",
+      "lat": 9.5836,
+      "lng": 6.5463,
+      "region": "Niger",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17929219",
+      "label": "Ibrahim Badamasi Babangida University",
+      "category": "university",
+      "lat": 9.06738,
+      "lng": 6.56979,
+      "region": "Niger",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17929246",
+      "label": "The Polytechnic, Ibadan",
+      "category": "university",
+      "lat": 7.45472,
+      "lng": 3.84972,
+      "region": "Oyo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q21044489",
+      "label": "Augustine University Ilara-Epe",
+      "category": "university",
+      "lat": 6.58409977,
+      "lng": 3.98340011,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22079853",
+      "label": "Chrisland University",
+      "category": "university",
+      "lat": 7.1397901,
+      "lng": 3.40324,
+      "region": "Ogun",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22569412",
+      "label": "Federal Polytechnic, Offa",
+      "category": "university",
+      "lat": 8.132608,
+      "lng": 4.710941,
+      "region": "Kwara",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q24944524",
+      "label": "CETEP City University",
+      "category": "university",
+      "lat": 6.65868,
+      "lng": 3.33424,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q24944759",
+      "label": "Kwararafa University",
+      "category": "university",
+      "lat": 7.8704695,
+      "lng": 9.7814985,
+      "region": "Taraba",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25044411",
+      "label": "Federal Polytechnic, Idah",
+      "category": "university",
+      "lat": 7.1425,
+      "lng": 6.7914,
+      "region": "Kogi",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30265305",
+      "label": "Sule Lamido University",
+      "category": "university",
+      "lat": 11.982099,
+      "lng": 8.496572,
+      "region": "Kano",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q55625215",
+      "label": "Nigeria Maritime University",
+      "category": "university",
+      "lat": 5.6189872507961,
+      "lng": 5.4074753372121,
+      "region": "Delta",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q60760650",
+      "label": "Arthur Jarvis University",
+      "category": "university",
+      "lat": 4.9400118952363,
+      "lng": 8.4556479576707,
+      "region": "Cross River",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q100351283",
+      "label": "Zamfara State University",
+      "category": "university",
+      "lat": 12.569853,
+      "lng": 6.0448891,
+      "region": "Zamfara",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q107477983",
+      "label": "Federal College of Education, Katsina",
+      "category": "university",
+      "lat": 12.930765098295,
+      "lng": 7.6024713107749,
+      "region": "Katsina",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q108770468",
+      "label": "Westland University, Iwo",
+      "category": "university",
+      "lat": 7.6241,
+      "lng": 4.1908,
+      "region": "Osun",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q117384000",
+      "label": "Dore Numa College",
+      "category": "university",
+      "lat": 5.5076,
+      "lng": 5.7624,
+      "region": "Delta",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q181419",
+      "label": "Benson Idahosa University",
+      "category": "university",
+      "lat": 6.33333333,
+      "lng": 5.63333333,
+      "region": "Edo",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q915400",
+      "label": "Joseph Ayo Babalola University",
+      "category": "university",
+      "lat": 7.41611111,
+      "lng": 4.96888889,
+      "region": "Osun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4682423",
+      "label": "Adeyemi College of Education",
+      "category": "university",
+      "lat": 7.070735,
+      "lng": 4.818358,
+      "region": "Ondo",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4700270",
+      "label": "Akanu Ibiam Federal Polytechnic",
+      "category": "university",
+      "lat": 5.8031325824411,
+      "lng": 7.9195694423656,
+      "region": "Ebonyi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4751185",
+      "label": "Chukwuemeka Odumegwu Ojukwu University",
+      "category": "university",
+      "lat": 5.7808,
+      "lng": 6.8592,
+      "region": "Anambra",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5182920",
+      "label": "Crawford University",
+      "category": "university",
+      "lat": 6.5288231804718,
+      "lng": 3.1358776246893,
+      "region": "Ogun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5297552",
+      "label": "Dorben Polytechnic",
+      "category": "university",
+      "lat": 9.31666667,
+      "lng": 7.35,
+      "region": "Niger",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6833225",
+      "label": "Michael Okpara University of Agriculture Umudike",
+      "category": "university",
+      "lat": 5.48066389,
+      "lng": 7.54568889,
+      "region": "Abia",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7060262",
+      "label": "Northwest University",
+      "category": "university",
+      "lat": 12.0047892,
+      "lng": 8.4797933,
+      "region": "Kano",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7075280",
+      "label": "Obong University",
+      "category": "university",
+      "lat": 4.9463403331994,
+      "lng": 7.5672013,
+      "region": "Akwa Ibom",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7202223",
+      "label": "Plateau State University",
+      "category": "university",
+      "lat": 9.371224,
+      "lng": 8.956855,
+      "region": "Plateau",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7410732",
+      "label": "Glorious Vision University",
+      "category": "university",
+      "lat": 6.5167541097292,
+      "lng": 6.196853014816,
+      "region": "Edo",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7685179",
+      "label": "Taraba State University",
+      "category": "university",
+      "lat": 8.90021,
+      "lng": 11.31686,
+      "region": "Taraba",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7895023",
+      "label": "Joseph Sarwuan Tarka University",
+      "category": "university",
+      "lat": 7.7321865,
+      "lng": 8.5391474,
+      "region": "Benue",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7902729",
+      "label": "Usmanu Danfodiyo University",
+      "category": "university",
+      "lat": 13.1246,
+      "lng": 5.1994,
+      "region": "Sokoto",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16259637",
+      "label": "Umaru Musa Yar'adua University",
+      "category": "university",
+      "lat": 12.8858107,
+      "lng": 7.5734783,
+      "region": "Katsina",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16733836",
+      "label": "McPherson University",
+      "category": "university",
+      "lat": 7.1220593443467,
+      "lng": 3.7480871242126,
+      "region": "Ogun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16839159",
+      "label": "Bauchi State University",
+      "category": "university",
+      "lat": 11.8278,
+      "lng": 10.1638,
+      "region": "Bauchi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16953056",
+      "label": "Tansian University",
+      "category": "university",
+      "lat": 6.200123,
+      "lng": 6.895186,
+      "region": "Anambra",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16966577",
+      "label": "Paul University",
+      "category": "university",
+      "lat": 6.1991685367236,
+      "lng": 7.06614927672,
+      "region": "Anambra",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17109112",
+      "label": "Abdullahi Fodio University of Science and Technology",
+      "category": "university",
+      "lat": 12.30598084446,
+      "lng": 4.4950105121755,
+      "region": "Kebbi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17109305",
+      "label": "Salem University, Lokoja",
+      "category": "university",
+      "lat": 7.69433,
+      "lng": 6.72817,
+      "region": "Kogi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17929225",
+      "label": "Ignatius Ajuru University of Education",
+      "category": "university",
+      "lat": 4.8056401,
+      "lng": 6.9316053,
+      "region": "Rivers",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17929232",
+      "label": "Institute of Management Technology, Enugu",
+      "category": "university",
+      "lat": 6.4399184829332,
+      "lng": 7.512147069387,
+      "region": "Enugu",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18354913",
+      "label": "Federal Polytechnic, Ilaro",
+      "category": "university",
+      "lat": 6.89,
+      "lng": 3.017,
+      "region": "Ogun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22079856",
+      "label": "Christopher University",
+      "category": "university",
+      "lat": 6.82999,
+      "lng": 3.475619,
+      "region": "Ogun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22080044",
+      "label": "Ritman University",
+      "category": "university",
+      "lat": 5.1971457,
+      "lng": 7.699876,
+      "region": "Akwa Ibom",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25043984",
+      "label": "Adeleke University",
+      "category": "university",
+      "lat": 7.759951,
+      "lng": 4.462499,
+      "region": "Osun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q28401916",
+      "label": "Kano State Polytechnic",
+      "category": "university",
+      "lat": 11.97851457175,
+      "lng": 8.489970220875,
+      "region": "Kano",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q28407671",
+      "label": "Alex Ekwueme Federal University Ndufu-Alike Ikwo",
+      "category": "university",
+      "lat": 6.13165,
+      "lng": 8.14136,
+      "region": "Ebonyi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q55394436",
+      "label": "KolaDaisi University",
+      "category": "university",
+      "lat": 7.6316463,
+      "lng": 3.9113548,
+      "region": "Oyo",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q59452271",
+      "label": "Federal Polytechnic, Bida",
+      "category": "university",
+      "lat": 9.0394,
+      "lng": 6.0065,
+      "region": "Niger",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q85739522",
+      "label": "Abubakar Tatari Ali Polytechnic",
+      "category": "university",
+      "lat": 10.3072982,
+      "lng": 9.7696352,
+      "region": "Bauchi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q100709256",
+      "label": "Federal Polytechnic Damaturu",
+      "category": "university",
+      "lat": 11.747559950189,
+      "lng": 11.983944895418,
+      "region": "Yobe",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q104853646",
+      "label": "Bayelsa Medical University",
+      "category": "university",
+      "lat": 4.9514,
+      "lng": 6.3492,
+      "region": "Bayelsa",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q107477986",
+      "label": "Federal College of Education, Pankshin",
+      "category": "university",
+      "lat": 9.3414,
+      "lng": 9.3939,
+      "region": "Plateau",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q107724052",
+      "label": "Nok University Kachia",
+      "category": "university",
+      "lat": 9.8694012014844,
+      "lng": 7.9762714388455,
+      "region": "Kaduna",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q107827002",
+      "label": "Khadija University, Majia",
+      "category": "university",
+      "lat": 12.307369931455,
+      "lng": 9.4500532275181,
+      "region": "Jigawa",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6973410",
+      "label": "National Hospital Abuja",
+      "category": "hospital",
+      "lat": 9.0399722222222,
+      "lng": 7.46225,
+      "region": "FCT",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q28449098",
+      "label": "Lagos State University Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.59011,
+      "lng": 3.34175,
+      "region": "Lagos",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5440291",
+      "label": "Federal Medical Center, Abeokuta",
+      "category": "hospital",
+      "lat": 7.1443262774963,
+      "lng": 3.3803426538128,
+      "region": "Ogun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18357175",
+      "label": "University of Port Harcourt Teaching Hospital",
+      "category": "hospital",
+      "lat": 4.89944,
+      "lng": 6.92861,
+      "region": "Rivers",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7894624",
+      "label": "University College Hospital, Ibadan",
+      "category": "hospital",
+      "lat": 7.40216,
+      "lng": 3.90221,
+      "region": "Oyo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17109134",
+      "label": "Lagos University Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.5189,
+      "lng": 3.3555,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q20047289",
+      "label": "Reddington Hospital Lagos",
+      "category": "hospital",
+      "lat": 6.4335620996155,
+      "lng": 3.420639377003,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25045210",
+      "label": "Military Hospital, Port Harcourt",
+      "category": "hospital",
+      "lat": 4.82666667,
+      "lng": 7.00305556,
+      "region": "Rivers",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111356493",
+      "label": "Federal Medical Centre, Azare",
+      "category": "hospital",
+      "lat": 11.6744,
+      "lng": 10.1991,
+      "region": "Bauchi",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18355433",
+      "label": "First Consultant Hospital",
+      "category": "hospital",
+      "lat": 6.44797,
+      "lng": 3.41012,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "existing"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939189",
+      "label": "Federal Medical Centre, Gusau",
+      "category": "hospital",
+      "lat": 12.183999162281,
+      "lng": 6.6871037581896,
+      "region": "Zamfara",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939192",
+      "label": "Federal Medical Centre, Birnin Kudu",
+      "category": "hospital",
+      "lat": 11.442424791532,
+      "lng": 9.4851716377429,
+      "region": "Jigawa",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967855",
+      "label": "Federal Neuro-Psychiatric Hospital, Kaduna",
+      "category": "hospital",
+      "lat": 10.47273358996,
+      "lng": 7.4283211201984,
+      "region": "Kaduna",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q131926906",
+      "label": "Federal Teaching Hospital, Ido Ekiti",
+      "category": "hospital",
+      "lat": 7.8433584954927,
+      "lng": 5.1877002934962,
+      "region": "Ekiti",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133871281",
+      "label": "Mokwa General Hospital",
+      "category": "hospital",
+      "lat": 9.2928344,
+      "lng": 5.0546946,
+      "region": "Niger",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133878363",
+      "label": "Federal Medical Centre, Hong",
+      "category": "hospital",
+      "lat": 10.234401,
+      "lng": 12.94654,
+      "region": "Adamawa",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133885687",
+      "label": "Federal Medical Centre, Daura",
+      "category": "hospital",
+      "lat": 13.0357479,
+      "lng": 8.309165,
+      "region": "Katsina",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18353058",
+      "label": "Eko Hospital",
+      "category": "hospital",
+      "lat": 6.5878318,
+      "lng": 3.3576364,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18392690",
+      "label": "St. Nicholas Hospital, Lagos",
+      "category": "hospital",
+      "lat": 6.44934,
+      "lng": 3.39772,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18392976",
+      "label": "Kelsey Harrison Hospital",
+      "category": "hospital",
+      "lat": 4.78944,
+      "lng": 6.99278,
+      "region": "Rivers",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q20707309",
+      "label": "Creek Hospital Lagos",
+      "category": "hospital",
+      "lat": 6.443639,
+      "lng": 3.408403,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q28407661",
+      "label": "Federal Neuro Psychiatric Hospital Lagos",
+      "category": "hospital",
+      "lat": 6.505432,
+      "lng": 3.373566,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254007",
+      "label": "Jos University Teaching Hospital",
+      "category": "hospital",
+      "lat": 9.918467,
+      "lng": 8.892158,
+      "region": "Plateau",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254143",
+      "label": "University of Ilorin Teaching Hospital",
+      "category": "hospital",
+      "lat": 8.537305,
+      "lng": 4.647313,
+      "region": "Kwara",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30279703",
+      "label": "Aminu Kano Teaching Hospital",
+      "category": "hospital",
+      "lat": 11.962676,
+      "lng": 8.551973,
+      "region": "Kano",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939184",
+      "label": "Federal Medical Centre, Gombe",
+      "category": "hospital",
+      "lat": 10.338958363394,
+      "lng": 11.183299415115,
+      "region": "Gombe",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939199",
+      "label": "Federal Medical Centre, Asaba",
+      "category": "hospital",
+      "lat": 6.2122109603501,
+      "lng": 6.7122537117007,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939197",
+      "label": "Federal Medical Centre, Makurdi",
+      "category": "hospital",
+      "lat": 7.736385540714,
+      "lng": 8.5176480223672,
+      "region": "Benue",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967741",
+      "label": "National Ear Care Centre",
+      "category": "hospital",
+      "lat": 10.554647583199,
+      "lng": 7.4530999107466,
+      "region": "Kaduna",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967803",
+      "label": "National Orthopaedic Hospital, Enugu",
+      "category": "hospital",
+      "lat": 6.4650417496954,
+      "lng": 7.525049681029,
+      "region": "Enugu",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967844",
+      "label": "Federal Medical Centre, Umuahia",
+      "category": "hospital",
+      "lat": 5.6128180560253,
+      "lng": 7.5102020108472,
+      "region": "Abia",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q113070574",
+      "label": "National Eye Centre",
+      "category": "hospital",
+      "lat": 10.576734008557,
+      "lng": 7.4198445954045,
+      "region": "Kaduna",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q130899450",
+      "label": "Offa medical centre",
+      "category": "hospital",
+      "lat": 8.15345,
+      "lng": 4.715755,
+      "region": "Kwara",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q131926979",
+      "label": "Rasheed Shekoni Federal University Teaching Hospital",
+      "category": "hospital",
+      "lat": 11.678693589524,
+      "lng": 9.3366462231814,
+      "region": "Jigawa",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133885673",
+      "label": "Federal Medical Centre, Onitsha",
+      "category": "hospital",
+      "lat": 6.1453654,
+      "lng": 6.8075598,
+      "region": "Anambra",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133885682",
+      "label": "Federal Medical Centre, Mubi",
+      "category": "hospital",
+      "lat": 10.234181,
+      "lng": 12.946522,
+      "region": "Adamawa",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133885683",
+      "label": "Federal Medical Centre, Wase",
+      "category": "hospital",
+      "lat": 6.2110598,
+      "lng": 6.7122837,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136804444",
+      "label": "General Hospital Potiskum",
+      "category": "hospital",
+      "lat": 11.7091155,
+      "lng": 11.0694545,
+      "region": "Yobe",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136833695",
+      "label": "General Hospital Damagum",
+      "category": "hospital",
+      "lat": 11.6774,
+      "lng": 11.3345,
+      "region": "Yobe",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136882139",
+      "label": "General Hospital Fika",
+      "category": "hospital",
+      "lat": 11.279927,
+      "lng": 11.305513,
+      "region": "Yobe",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5322771",
+      "label": "ECWA Hospital Egbe",
+      "category": "hospital",
+      "lat": 8.2138170663574,
+      "lng": 5.5179865771731,
+      "region": "Kogi",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7529870",
+      "label": "Sir Yahaya Memorial Hospital",
+      "category": "hospital",
+      "lat": 12.456327680231,
+      "lng": 4.1999416689607,
+      "region": "Kebbi",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18163198",
+      "label": "Braithwaite Memorial Specialist Hospital",
+      "category": "hospital",
+      "lat": 4.78028,
+      "lng": 7.01389,
+      "region": "Rivers",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q19874986",
+      "label": "Lagos Island General Hospital",
+      "category": "hospital",
+      "lat": 6.44741,
+      "lng": 3.39657,
+      "region": "Lagos",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q19903386",
+      "label": "Lagoon Hospitals",
+      "category": "hospital",
+      "lat": 6.4459446,
+      "lng": 3.437407,
+      "region": "Lagos",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q23023017",
+      "label": "National Orthopaedic Hospital",
+      "category": "hospital",
+      "lat": 6.5312301600448,
+      "lng": 3.370183892371,
+      "region": "Lagos",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q24185302",
+      "label": "Olabisi Onabanjo University Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.849042,
+      "lng": 3.653129,
+      "region": "Ogun",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254141",
+      "label": "University of Uyo Teaching Hospital",
+      "category": "hospital",
+      "lat": 5.01165,
+      "lng": 7.859527,
+      "region": "Akwa Ibom",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254157",
+      "label": "University of Benin Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.391349,
+      "lng": 5.614079,
+      "region": "Edo",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q48809461",
+      "label": "Adeoyo Hospital",
+      "category": "hospital",
+      "lat": 7.3512,
+      "lng": 3.8625,
+      "region": "Oyo",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q48809477",
+      "label": "Oluyoro Catholic Hospital",
+      "category": "hospital",
+      "lat": 7.387393829126,
+      "lng": 3.9117283811208,
+      "region": "Oyo",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q85760711",
+      "label": "Federal Medical Centre, Bida",
+      "category": "hospital",
+      "lat": 9.073837,
+      "lng": 5.998498,
+      "region": "Niger",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q97041178",
+      "label": "Irrua Specialist Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.731811,
+      "lng": 6.189605,
+      "region": "Edo",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q104089551",
+      "label": "Delta State University Teaching Hospital",
+      "category": "hospital",
+      "lat": 5.9593308774053,
+      "lng": 5.7031753715774,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q105437739",
+      "label": "University of Maiduguri Teaching Hospital",
+      "category": "hospital",
+      "lat": 11.827429744294,
+      "lng": 13.180916915552,
+      "region": "Borno",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q105485721",
+      "label": "Abubakar Tafawa Balewa University Teaching Hospital",
+      "category": "hospital",
+      "lat": 10.32429,
+      "lng": 9.83088,
+      "region": "Bauchi",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111337060",
+      "label": "Randle General Hospital",
+      "category": "hospital",
+      "lat": 6.5084,
+      "lng": 3.3572,
+      "region": "Lagos",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111912344",
+      "label": "General Hospital Kaltungo",
+      "category": "hospital",
+      "lat": 9.8201,
+      "lng": 11.3119,
+      "region": "Gombe",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939171",
+      "label": "Federal Medical Centre, Lokoja",
+      "category": "hospital",
+      "lat": 7.8008307901731,
+      "lng": 6.7412483107235,
+      "region": "Kogi",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939172",
+      "label": "Federal Medical Centre, Yola",
+      "category": "hospital",
+      "lat": 9.209787006905,
+      "lng": 12.478150580049,
+      "region": "Adamawa",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939180",
+      "label": "Federal Medical Centre, Yenagoa",
+      "category": "hospital",
+      "lat": 4.9374805767982,
+      "lng": 6.2666553953681,
+      "region": "Bayelsa",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967763",
+      "label": "Federal Medical Centre, Jalingo",
+      "category": "hospital",
+      "lat": 8.8931491873061,
+      "lng": 11.377063764704,
+      "region": "Taraba",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967843",
+      "label": "Federal Neuro-Psychiatric Hospital, Kware",
+      "category": "hospital",
+      "lat": 13.208401462322,
+      "lng": 5.2639954647519,
+      "region": "Sokoto",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967849",
+      "label": "Federal Neuro-Psychiatric Hospital, Maiduguri",
+      "category": "hospital",
+      "lat": 11.865306178492,
+      "lng": 13.118633595419,
+      "region": "Borno",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112967885",
+      "label": "National Orthopaedic Hospital, Dala",
+      "category": "hospital",
+      "lat": 12.020038,
+      "lng": 8.502006,
+      "region": "Kano",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q132126844",
+      "label": "Afe BabalolaUniversity Teaching Hospital",
+      "category": "hospital",
+      "lat": 7.608437,
+      "lng": 5.2552407,
+      "region": "Ekiti",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q132181357",
+      "label": "Benue State University Teaching Hospital",
+      "category": "hospital",
+      "lat": 7.7252404,
+      "lng": 8.5684491,
+      "region": "Benue",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q132200585",
+      "label": "Federal University Teaching Hospital Wukari",
+      "category": "hospital",
+      "lat": 7.8737380215477,
+      "lng": 9.7608990408217,
+      "region": "Taraba",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133260844",
+      "label": "Federal Medical Centre, Ikole Ekiti, Ekiti State",
+      "category": "hospital",
+      "lat": 7.8019347,
+      "lng": 5.5341814,
+      "region": "Ekiti",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q133467787",
+      "label": "Ngala General Hospital",
+      "category": "hospital",
+      "lat": 12.3450906,
+      "lng": 14.1874866,
+      "region": "Borno",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136756084",
+      "label": "Biu General Hospital",
+      "category": "hospital",
+      "lat": 10.6111,
+      "lng": 12.195,
+      "region": "Borno",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136756228",
+      "label": "Damasak General Hospital",
+      "category": "hospital",
+      "lat": 13.093924,
+      "lng": 12.5053751,
+      "region": "Borno",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136772363",
+      "label": "General Hospital Marte",
+      "category": "hospital",
+      "lat": 12.3643,
+      "lng": 13.8249,
+      "region": "Borno",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136893012",
+      "label": "General Hospital Yunusari",
+      "category": "hospital",
+      "lat": 13.09413,
+      "lng": 12.1037,
+      "region": "Yobe",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q136893061",
+      "label": "General Hospital Gashua",
+      "category": "hospital",
+      "lat": 12.874328055556,
+      "lng": 11.027043888889,
+      "region": "Yobe",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5322768",
+      "label": "ECWA Evangel Hospital",
+      "category": "hospital",
+      "lat": 9.936993,
+      "lng": 8.877979,
+      "region": "Plateau",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16915946",
+      "label": "TBT Hospital Gboko",
+      "category": "hospital",
+      "lat": 7.34506,
+      "lng": 9.012939,
+      "region": "Benue",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q17011562",
+      "label": "Ahmadiyya Hospital Newbussa",
+      "category": "hospital",
+      "lat": 9.873974,
+      "lng": 4.501151,
+      "region": "Niger",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254111",
+      "label": "Usmanu Danfodiyo University Teaching Hospital, Sokoto",
+      "category": "hospital",
+      "lat": 13.127457,
+      "lng": 5.204623,
+      "region": "Sokoto",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254171",
+      "label": "University of Nigeria Teaching Hospital",
+      "category": "hospital",
+      "lat": 6.43631,
+      "lng": 7.479795,
+      "region": "Enugu",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30254204",
+      "label": "Ahmadu Bello University Teaching Hospital",
+      "category": "hospital",
+      "lat": 11.1762,
+      "lng": 7.60466,
+      "region": "Kaduna",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30281518",
+      "label": "University of Abuja Teaching Hospital",
+      "category": "hospital",
+      "lat": 8.9542281004289,
+      "lng": 7.0614952464485,
+      "region": "FCT",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q39047154",
+      "label": "Ibom Specialist Hospital",
+      "category": "hospital",
+      "lat": 5.0494119386945,
+      "lng": 7.8826600098,
+      "region": "Akwa Ibom",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q48743188",
+      "label": "Gbagada General Hospital",
+      "category": "hospital",
+      "lat": 6.55256,
+      "lng": 3.3871,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q85762763",
+      "label": "Garki Hospital",
+      "category": "hospital",
+      "lat": 9.034639733961,
+      "lng": 7.4846227606055,
+      "region": "FCT",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q101856794",
+      "label": "Offa Specialist Hospital",
+      "category": "hospital",
+      "lat": 8.1534166666667,
+      "lng": 4.7160555555556,
+      "region": "Kwara",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q101927024",
+      "label": "Keffi Federal Medical Centre",
+      "category": "hospital",
+      "lat": 8.8460084205536,
+      "lng": 7.8855770377175,
+      "region": "Nasarawa",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q105409555",
+      "label": "Federal Medical Centre Ebute Metta",
+      "category": "hospital",
+      "lat": 6.4850826549709,
+      "lng": 3.3801818537584,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q105534030",
+      "label": "Alex Ekwueme Federal University Teaching Hospital Abakaliki",
+      "category": "hospital",
+      "lat": 6.3327221123769,
+      "lng": 8.1082283080375,
+      "region": "Ebonyi",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111913823",
+      "label": "Gombe State Specialist Hospital",
+      "category": "hospital",
+      "lat": 10.289478,
+      "lng": 10.2882525,
+      "region": "Bauchi",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112077104",
+      "label": "General Hospital Ikorodu",
+      "category": "hospital",
+      "lat": 6.608751,
+      "lng": 3.498843,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112739581",
+      "label": "Federal Medical Centre, Owerri",
+      "category": "hospital",
+      "lat": 5.5030641872866,
+      "lng": 7.0240881765875,
+      "region": "Imo",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q112939173",
+      "label": "Federal Medical Centre, Katsina",
+      "category": "hospital",
+      "lat": 12.988146691998,
+      "lng": 7.57680262242,
+      "region": "Katsina",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1311732",
+      "label": "Nigerian National Museum, Lagos",
+      "category": "museum",
+      "lat": 6.4428333333333,
+      "lng": 3.4028611111111,
+      "region": "Lagos",
+      "sitelinks": 15,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5397968",
+      "label": "Esiẹ Museum",
+      "category": "museum",
+      "lat": 8.1963283,
+      "lng": 4.8882082,
+      "region": "Kwara",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25044062",
+      "label": "Nike Art Gallery",
+      "category": "museum",
+      "lat": 6.43152,
+      "lng": 3.481894,
+      "region": "Lagos",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111008534",
+      "label": "Badagry Heritage Museum",
+      "category": "museum",
+      "lat": 6.4183,
+      "lng": 2.8901,
+      "region": "Lagos",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2157384",
+      "label": "National Gallery of Modern Art",
+      "category": "museum",
+      "lat": 6.4764555555556,
+      "lng": 3.3693416666667,
+      "region": "Lagos",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4888021",
+      "label": "Benin City National Museum",
+      "category": "museum",
+      "lat": 6.332922,
+      "lng": 5.622252,
+      "region": "Edo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q55113752",
+      "label": "National Museum of Unity, Ibadan",
+      "category": "museum",
+      "lat": 7.384937,
+      "lng": 3.868776,
+      "region": "Oyo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5559489",
+      "label": "Gidan Makama Museum, Kano",
+      "category": "museum",
+      "lat": 11.988802,
+      "lng": 8.521058,
+      "region": "Kano",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6345759",
+      "label": "National Museum Kaduna",
+      "category": "museum",
+      "lat": 10.5607,
+      "lng": 7.43967,
+      "region": "Kaduna",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6365296",
+      "label": "Kanta Museum",
+      "category": "museum",
+      "lat": 12.7495,
+      "lng": 4.5367,
+      "region": "Kebbi",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16734000",
+      "label": "Owo Museum",
+      "category": "museum",
+      "lat": 7.1966666666667,
+      "lng": 5.5855555555556,
+      "region": "Ondo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q109255796",
+      "label": "Yemisi Shyllon Museum of Art",
+      "category": "museum",
+      "lat": 6.488203,
+      "lng": 3.854956,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3882147",
+      "label": "Omenka Gallery",
+      "category": "museum",
+      "lat": 6.463779,
+      "lng": 3.434243,
+      "region": "Lagos",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q26794364",
+      "label": "Arewa House",
+      "category": "museum",
+      "lat": 10.5531,
+      "lng": 7.4458,
+      "region": "Kaduna",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q104157193",
+      "label": "Museum of West African Art",
+      "category": "museum",
+      "lat": 6.329093,
+      "lng": 5.622664,
+      "region": "Edo",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q110818482",
+      "label": "Ife National Museum",
+      "category": "museum",
+      "lat": 7.482654,
+      "lng": 4.559859,
+      "region": "Osun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7103774",
+      "label": "Oron Museum",
+      "category": "museum",
+      "lat": 4.82762,
+      "lng": 8.23091,
+      "region": "Akwa Ibom",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7878937",
+      "label": "Uli Beier Museum",
+      "category": "museum",
+      "lat": 7.7875268408089,
+      "lng": 4.5087976111503,
+      "region": "Osun",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q55624815",
+      "label": "National War Museum, Umuahia",
+      "category": "museum",
+      "lat": 5.54519,
+      "lng": 7.486299,
+      "region": "Abia",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111843071",
+      "label": "Calabar Old Residency Museum",
+      "category": "museum",
+      "lat": 4.9757,
+      "lng": 8.3417,
+      "region": "Cross River",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111851020",
+      "label": "Centre For Black And African Arts And Civilization",
+      "category": "museum",
+      "lat": 6.450368226955,
+      "lng": 3.3935019971473,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q132730791",
+      "label": "Seriki William Abass Slave Museum",
+      "category": "museum",
+      "lat": 6.412,
+      "lng": 2.8841,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q30916373",
+      "label": "HMS Gifford",
+      "category": "museum",
+      "lat": 5.54498,
+      "lng": 7.48615,
+      "region": "Abia",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q108581929",
+      "label": "Slave History Museum",
+      "category": "museum",
+      "lat": 4.9664444444444,
+      "lng": 8.3185833333333,
+      "region": "Cross River",
+      "sitelinks": 2,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q110819447",
+      "label": "Mobee Royal Family Slave Relics Museum",
+      "category": "museum",
+      "lat": 6.41248,
+      "lng": 2.88455,
+      "region": "Lagos",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1473112",
+      "label": "Yankari National Park",
+      "category": "national park",
+      "lat": 9.3,
+      "lng": 10.5,
+      "region": "Bauchi",
+      "sitelinks": 22,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1473988",
+      "label": "Kainji National Park",
+      "category": "national park",
+      "lat": 10.3684,
+      "lng": 4.5547194444444,
+      "region": "Kebbi",
+      "sitelinks": 20,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1495137",
+      "label": "Gashaka Gumti National Park",
+      "category": "national park",
+      "lat": 7.35,
+      "lng": 11.52,
+      "region": "Taraba",
+      "sitelinks": 17,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3015318",
+      "label": "Cross River National Park",
+      "category": "national park",
+      "lat": 6.23,
+      "lng": 9.2162,
+      "region": "Cross River",
+      "sitelinks": 15,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3294859",
+      "label": "Old Oyo National Park",
+      "category": "national park",
+      "lat": 8.66666667,
+      "lng": 3.98333333,
+      "region": "Oyo",
+      "sitelinks": 14,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1107090",
+      "label": "Chad Basin National Park",
+      "category": "national park",
+      "lat": 11.5,
+      "lng": 13,
+      "region": "Borno",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1107175",
+      "label": "Kamuku National Park",
+      "category": "national park",
+      "lat": 10.75,
+      "lng": 6.5,
+      "region": "Kaduna",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1107161",
+      "label": "Okomu National Park",
+      "category": "national park",
+      "lat": 6.41666667,
+      "lng": 5.46666667,
+      "region": "Edo",
+      "sitelinks": 12,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7088873",
+      "label": "Oluwa Forest Reserve",
+      "category": "national park",
+      "lat": 6.823,
+      "lng": 4.674,
+      "region": "Ondo",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7081927",
+      "label": "Okeluse Forest Reserve",
+      "category": "national park",
+      "lat": 6.7876798893004,
+      "lng": 5.586862886428,
+      "region": "Ondo",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1043631",
+      "label": "Murtala Muhammed International Airport",
+      "category": "airport",
+      "lat": 6.5772222222222,
+      "lng": 3.3211111111111,
+      "region": "Lagos",
+      "sitelinks": 40,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q525030",
+      "label": "Nnamdi Azikiwe International Airport",
+      "category": "airport",
+      "lat": 9.0068055555556,
+      "lng": 7.2631944444444,
+      "region": "FCT",
+      "sitelinks": 31,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1432453",
+      "label": "Port Harcourt International Airport",
+      "category": "airport",
+      "lat": 5.0152777777778,
+      "lng": 6.9494444444444,
+      "region": "Rivers",
+      "sitelinks": 22,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1431654",
+      "label": "Mallam Aminu Kano International Airport",
+      "category": "airport",
+      "lat": 12.0475,
+      "lng": 8.5244444444444,
+      "region": "Kano",
+      "sitelinks": 21,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5672567",
+      "label": "Kaduna Airport",
+      "category": "airport",
+      "lat": 10.695833333333,
+      "lng": 7.32,
+      "region": "Kaduna",
+      "sitelinks": 17,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1030578",
+      "label": "Margaret Ekpo International Airport",
+      "category": "airport",
+      "lat": 4.9758333333333,
+      "lng": 8.3469444444444,
+      "region": "Cross River",
+      "sitelinks": 16,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q8190895",
+      "label": "Yola Airport",
+      "category": "airport",
+      "lat": 9.2575,
+      "lng": 12.430277777778,
+      "region": "Adamawa",
+      "sitelinks": 16,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3497354",
+      "label": "Akanu Ibiam International Airport",
+      "category": "airport",
+      "lat": 6.4741666666667,
+      "lng": 7.5619444444444,
+      "region": "Enugu",
+      "sitelinks": 15,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q922675",
+      "label": "Sadiq Abubakar III International Airport",
+      "category": "airport",
+      "lat": 12.916111111111,
+      "lng": 5.2069444444444,
+      "region": "Sokoto",
+      "sitelinks": 14,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3086140",
+      "label": "Ilorin International Airport",
+      "category": "airport",
+      "lat": 8.4405555555556,
+      "lng": 4.4944444444444,
+      "region": "Kwara",
+      "sitelinks": 14,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2902763",
+      "label": "Asaba International Airport",
+      "category": "airport",
+      "lat": 6.20305556,
+      "lng": 6.65888889,
+      "region": "Delta",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3497345",
+      "label": "Maiduguri International Airport",
+      "category": "airport",
+      "lat": 11.855277777778,
+      "lng": 13.080833333333,
+      "region": "Borno",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q426795",
+      "label": "Akwa Ibom Airport",
+      "category": "airport",
+      "lat": 4.87583333,
+      "lng": 8.09888889,
+      "region": "Akwa Ibom",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q619881",
+      "label": "Benin Airport",
+      "category": "airport",
+      "lat": 6.3169444444444,
+      "lng": 5.5994444444444,
+      "region": "Edo",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3360329",
+      "label": "Ibadan Airport",
+      "category": "airport",
+      "lat": 7.3622222222222,
+      "lng": 3.9783333333333,
+      "region": "Oyo",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q8047227",
+      "label": "Yakubu Gowon Airport",
+      "category": "airport",
+      "lat": 9.6397222222222,
+      "lng": 8.8688888888889,
+      "region": "Plateau",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1936787",
+      "label": "Sam Mbakwe Airport",
+      "category": "airport",
+      "lat": 5.4269444444444,
+      "lng": 7.2058333333333,
+      "region": "Imo",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4701971",
+      "label": "Akure Airport",
+      "category": "airport",
+      "lat": 7.2466666666667,
+      "lng": 5.3008333333333,
+      "region": "Ondo",
+      "sitelinks": 11,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3565752",
+      "label": "Minna Airport",
+      "category": "airport",
+      "lat": 9.6519444444444,
+      "lng": 6.4622222222222,
+      "region": "Niger",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3914644",
+      "label": "Gombe Lawanti International Airport",
+      "category": "airport",
+      "lat": 10.298888888889,
+      "lng": 10.9,
+      "region": "Gombe",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6378034",
+      "label": "Katsina Airport",
+      "category": "airport",
+      "lat": 13.007777777778,
+      "lng": 7.6602777777778,
+      "region": "Katsina",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q8066777",
+      "label": "Zaria Airport",
+      "category": "airport",
+      "lat": 11.13,
+      "lng": 7.6855555555556,
+      "region": "Kaduna",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6740484",
+      "label": "Makurdi Airport",
+      "category": "airport",
+      "lat": 7.7036111111111,
+      "lng": 8.6138888888889,
+      "region": "Benue",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7970685",
+      "label": "Warri City Airport",
+      "category": "airport",
+      "lat": 5.5972222222222,
+      "lng": 5.8194444444444,
+      "region": "Delta",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q4699554",
+      "label": "Ajaokuta Airstrip",
+      "category": "airport",
+      "lat": 7.45722222,
+      "lng": 6.46111111,
+      "region": "Kogi",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18205425",
+      "label": "Bauchi State Airport",
+      "category": "airport",
+      "lat": 10.4833,
+      "lng": 9.74444,
+      "region": "Bauchi",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2901292",
+      "label": "Azare Airstrip",
+      "category": "airport",
+      "lat": 11.5881,
+      "lng": 10.2331,
+      "region": "Bauchi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5620830",
+      "label": "Gusau Airstrip",
+      "category": "airport",
+      "lat": 12.171666666667,
+      "lng": 6.6961111111111,
+      "region": "Zamfara",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q29017968",
+      "label": "Dutse International Airport",
+      "category": "airport",
+      "lat": 11.795,
+      "lng": 9.30111111,
+      "region": "Jigawa",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111915271",
+      "label": "Anambra International Cargo Airport",
+      "category": "airport",
+      "lat": 6.2651956052068,
+      "lng": 6.8810127129995,
+      "region": "Anambra",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7084309",
+      "label": "Old Kaduna Airport",
+      "category": "airport",
+      "lat": 10.59892778,
+      "lng": 7.44895278,
+      "region": "Kaduna",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q11824255",
+      "label": "Bauchi Airport",
+      "category": "airport",
+      "lat": 10.2944,
+      "lng": 9.81667,
+      "region": "Bauchi",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18205512",
+      "label": "Bida Airstrip",
+      "category": "airport",
+      "lat": 9.1,
+      "lng": 6.01667,
+      "region": "Niger",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18205339",
+      "label": "Bajoga Northeast Airport",
+      "category": "airport",
+      "lat": 10.9194,
+      "lng": 11.5,
+      "region": "Gombe",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18377882",
+      "label": "Jalingo Airport",
+      "category": "airport",
+      "lat": 8.90278,
+      "lng": 11.2861,
+      "region": "Taraba",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q86080735",
+      "label": "Bayelsa International Airport",
+      "category": "airport",
+      "lat": 4.958333,
+      "lng": 6.204722,
+      "region": "Bayelsa",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18387412",
+      "label": "Sir Ahmadu Bello International Airport",
+      "category": "airport",
+      "lat": 12.4806,
+      "lng": 4.36944,
+      "region": "Kebbi",
+      "sitelinks": 2,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q120703751",
+      "label": "Ebonyi State International Airport",
+      "category": "airport",
+      "lat": 6.1969444444444,
+      "lng": 8.0180555555556,
+      "region": "Ebonyi",
+      "sitelinks": 2,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1477770",
+      "label": "Sani Abacha Stadium",
+      "category": "stadium",
+      "lat": 11.999722,
+      "lng": 8.529167,
+      "region": "Kano",
+      "sitelinks": 14,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q335700",
+      "label": "Abubarkar Tafawa Balewa Stadium",
+      "category": "stadium",
+      "lat": 10.31944444,
+      "lng": 9.83527778,
+      "region": "Bauchi",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q401013",
+      "label": "Ahmadu Bello Stadium",
+      "category": "stadium",
+      "lat": 10.49944444,
+      "lng": 7.43138889,
+      "region": "Kaduna",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1479839",
+      "label": "Yakubu Gowon Stadium",
+      "category": "stadium",
+      "lat": 4.825,
+      "lng": 7.02194,
+      "region": "Rivers",
+      "sitelinks": 13,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q673598",
+      "label": "Onikan Stadium",
+      "category": "stadium",
+      "lat": 6.44247222,
+      "lng": 3.40219444,
+      "region": "Lagos",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1823029",
+      "label": "Obafemi Awolowo Stadium",
+      "category": "stadium",
+      "lat": 7.36611111,
+      "lng": 3.87416667,
+      "region": "Oyo",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q20800422",
+      "label": "Godswill Akpabio International Stadium",
+      "category": "stadium",
+      "lat": 5.00638866,
+      "lng": 7.88611126,
+      "region": "Akwa Ibom",
+      "sitelinks": 12,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1165319",
+      "label": "Otunba Dipo Dina International Stadium",
+      "category": "stadium",
+      "lat": 6.820833,
+      "lng": 3.920278,
+      "region": "Ogun",
+      "sitelinks": 11,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q648785",
+      "label": "Teslim Balogun Stadium",
+      "category": "stadium",
+      "lat": 6.49944,
+      "lng": 3.36083,
+      "region": "Lagos",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q673930",
+      "label": "Enyimba International Stadium",
+      "category": "stadium",
+      "lat": 5.10194444,
+      "lng": 7.37583333,
+      "region": "Abia",
+      "sitelinks": 10,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q763975",
+      "label": "Nnamdi Azikiwe Stadium",
+      "category": "stadium",
+      "lat": 6.44416667,
+      "lng": 7.49638889,
+      "region": "Enugu",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q3888675",
+      "label": "U. J. Esuene Stadium",
+      "category": "stadium",
+      "lat": 4.96755556,
+      "lng": 8.32686111,
+      "region": "Cross River",
+      "sitelinks": 10,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q675283",
+      "label": "Dan Anyiam Stadium",
+      "category": "stadium",
+      "lat": 5.483889,
+      "lng": 7.043889,
+      "region": "Imo",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1323781",
+      "label": "El-Kanemi Stadium",
+      "category": "stadium",
+      "lat": 11.84611111,
+      "lng": 13.14583333,
+      "region": "Borno",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1816494",
+      "label": "Lekan Salami Stadium",
+      "category": "stadium",
+      "lat": 7.39638889,
+      "lng": 3.88583333,
+      "region": "Oyo",
+      "sitelinks": 9,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q21152184",
+      "label": "Adokiye Amiesimaka Stadium",
+      "category": "stadium",
+      "lat": 4.9675,
+      "lng": 6.97138889,
+      "region": "Rivers",
+      "sitelinks": 9,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q618215",
+      "label": "Aper Aku Stadium",
+      "category": "stadium",
+      "lat": 7.74166667,
+      "lng": 8.51805556,
+      "region": "Benue",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q56276437",
+      "label": "Stephen Keshi Stadium",
+      "category": "stadium",
+      "lat": 6.2065,
+      "lng": 6.722444,
+      "region": "Delta",
+      "sitelinks": 8,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q335670",
+      "label": "Abubakar Umar Memorial Stadium",
+      "category": "stadium",
+      "lat": 10.31472222,
+      "lng": 11.13791667,
+      "region": "Gombe",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q675007",
+      "label": "Samuel Ogbemudia Stadium",
+      "category": "stadium",
+      "lat": 6.398611,
+      "lng": 5.611944,
+      "region": "Edo",
+      "sitelinks": 7,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1243544",
+      "label": "Kwara State Stadium",
+      "category": "stadium",
+      "lat": 8.477585,
+      "lng": 4.545364,
+      "region": "Kwara",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1584398",
+      "label": "Rwang Pam Stadium",
+      "category": "stadium",
+      "lat": 9.951389,
+      "lng": 8.866389,
+      "region": "Plateau",
+      "sitelinks": 7,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1937302",
+      "label": "Minna Township Stadium",
+      "category": "stadium",
+      "lat": 9.621667,
+      "lng": 6.549167,
+      "region": "Niger",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2549808",
+      "label": "Warri Stadium",
+      "category": "stadium",
+      "lat": 5.511667,
+      "lng": 5.756389,
+      "region": "Delta",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6716446",
+      "label": "MKO Abiola Stadium",
+      "category": "stadium",
+      "lat": 7.1325,
+      "lng": 3.35527778,
+      "region": "Ogun",
+      "sitelinks": 7,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q25048088",
+      "label": "Umuahia Township Stadium",
+      "category": "stadium",
+      "lat": 5.5241666666667,
+      "lng": 7.4968055555556,
+      "region": "Abia",
+      "sitelinks": 7,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q423788",
+      "label": "Akure Township Stadium",
+      "category": "stadium",
+      "lat": 7.258611,
+      "lng": 5.189722,
+      "region": "Ondo",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1266564",
+      "label": "Sardauna Memorial Stadium",
+      "category": "stadium",
+      "lat": 12.16407248,
+      "lng": 6.66845441,
+      "region": "Zamfara",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q1545533",
+      "label": "Ilaro Stadium",
+      "category": "stadium",
+      "lat": 6.866799,
+      "lng": 3.002312,
+      "region": "Ogun",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2130556",
+      "label": "Ranchers Bees Stadium",
+      "category": "stadium",
+      "lat": 10.520556,
+      "lng": 7.438889,
+      "region": "Kaduna",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2504967",
+      "label": "Uyo Township Stadium",
+      "category": "stadium",
+      "lat": 5.018611,
+      "lng": 7.925278,
+      "region": "Akwa Ibom",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q2600053",
+      "label": "Samson Siasia Sports Stadium",
+      "category": "stadium",
+      "lat": 4.932778,
+      "lng": 6.266667,
+      "region": "Bayelsa",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5637727",
+      "label": "Hadejia Stadium",
+      "category": "stadium",
+      "lat": 12.47361111,
+      "lng": 10.03138889,
+      "region": "Jigawa",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6126834",
+      "label": "Jalingo City Stadium",
+      "category": "stadium",
+      "lat": 8.95111111,
+      "lng": 11.35453611,
+      "region": "Taraba",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6471677",
+      "label": "Lafia Township Stadium",
+      "category": "stadium",
+      "lat": 8.522038,
+      "lng": 8.525364,
+      "region": "Nasarawa",
+      "sitelinks": 6,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7131642",
+      "label": "Pantami Stadium",
+      "category": "stadium",
+      "lat": 10.27652778,
+      "lng": 11.16847222,
+      "region": "Gombe",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7106646",
+      "label": "Oshogbo Stadium",
+      "category": "stadium",
+      "lat": 7.79388889,
+      "lng": 4.57222222,
+      "region": "Osun",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7877753",
+      "label": "Ughelli Township Stadium",
+      "category": "stadium",
+      "lat": 5.48111,
+      "lng": 6.02278,
+      "region": "Delta",
+      "sitelinks": 5,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16632786",
+      "label": "Muhammadu Dikko Stadium",
+      "category": "stadium",
+      "lat": 12.97694444,
+      "lng": 7.63805556,
+      "region": "Katsina",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q19573697",
+      "label": "Pillars Stadium",
+      "category": "stadium",
+      "lat": 12.0157,
+      "lng": 8.54306,
+      "region": "Kano",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q28403948",
+      "label": "Confluence Stadium",
+      "category": "stadium",
+      "lat": 7.8133333333333,
+      "lng": 6.6983333333333,
+      "region": "Kogi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5516133",
+      "label": "Gabros Stadium",
+      "category": "stadium",
+      "lat": 5.98027778,
+      "lng": 6.90194444,
+      "region": "Anambra",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q5996217",
+      "label": "Ikpeazu Memorial Stadium",
+      "category": "stadium",
+      "lat": 6.15595,
+      "lng": 6.79793,
+      "region": "Anambra",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q6166755",
+      "label": "Jay Jay Okocha Stadium",
+      "category": "stadium",
+      "lat": 6.182433,
+      "lng": 6.524141,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7080012",
+      "label": "Oghara Township Stadium",
+      "category": "stadium",
+      "lat": 5.9399,
+      "lng": 5.6852,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q8066772",
+      "label": "Zaria Township Stadium",
+      "category": "stadium",
+      "lat": 8.15583,
+      "lng": 7.64111,
+      "region": "Nasarawa",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16849499",
+      "label": "Sapele Stadium",
+      "category": "stadium",
+      "lat": 5.89944,
+      "lng": 5.68325,
+      "region": "Delta",
+      "sitelinks": 4,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q132645119",
+      "label": "Eket Township Stadium",
+      "category": "stadium",
+      "lat": 4.6407,
+      "lng": 7.934,
+      "region": "Akwa Ibom",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q7084697",
+      "label": "Old Parade Ground",
+      "category": "stadium",
+      "lat": 9.042778,
+      "lng": 7.488889,
+      "region": "FCT",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q16842327",
+      "label": "Jos International Stadium",
+      "category": "stadium",
+      "lat": 9.95127,
+      "lng": 8.86643,
+      "region": "Plateau",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q130224520",
+      "label": "Remo Stars Stadium",
+      "category": "stadium",
+      "lat": 6.8650426,
+      "lng": 3.7036977,
+      "region": "Ogun",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q24886996",
+      "label": "Apapa Amusement Park",
+      "category": "landmark",
+      "lat": 6.4437714501524,
+      "lng": 3.3665003905537,
+      "region": "Lagos",
+      "sitelinks": 6,
+      "state": {
+        "ha": "existing",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q18343760",
+      "label": "Port Harcourt Zoo",
+      "category": "landmark",
+      "lat": 4.81111,
+      "lng": 7.04667,
+      "region": "Rivers",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q111356426",
+      "label": "Sumu Wildlife Park",
+      "category": "landmark",
+      "lat": 9.84663268,
+      "lng": 10.30842667,
+      "region": "Bauchi",
+      "sitelinks": 5,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q79412447",
+      "label": "Kano Zoo",
+      "category": "landmark",
+      "lat": 11.96757,
+      "lng": 8.52599,
+      "region": "Kano",
+      "sitelinks": 4,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q14468312",
+      "label": "Ogba Zoo & Nature Park",
+      "category": "landmark",
+      "lat": 6.289022,
+      "lng": 5.587875,
+      "region": "Edo",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q22080800",
+      "label": "Dreamworld Africana",
+      "category": "landmark",
+      "lat": 6.4589849,
+      "lng": 3.6015207,
+      "region": "Lagos",
+      "sitelinks": 3,
+      "state": {
+        "ha": "open",
+        "yo": "existing",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q96373576",
+      "label": "Bina Footprint",
+      "category": "landmark",
+      "lat": 8.8166666666667,
+      "lng": 6.6833333333333,
+      "region": "Niger",
+      "sitelinks": 3,
+      "state": {
+        "ha": "existing",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q23058301",
+      "label": "Hi-Impact Planet",
+      "category": "landmark",
+      "lat": 6.726808,
+      "lng": 3.418761,
+      "region": "Ogun",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "existing",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q107247858",
+      "label": "UNILORIN Zoo",
+      "category": "landmark",
+      "lat": 8.481639,
+      "lng": 4.636946,
+      "region": "Kwara",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    },
+    {
+      "qid": "Q109356031",
+      "label": "Sanda Kyarimi Park Zoo",
+      "category": "landmark",
+      "lat": 11.832348,
+      "lng": 13.147361,
+      "region": "Borno",
+      "sitelinks": 2,
+      "state": {
+        "ha": "open",
+        "yo": "open",
+        "ig": "open",
+        "pcm": "open"
+      },
+      "updatedAt": "2026-12-10T12:10:17.127Z"
+    }
+  ]
+}
