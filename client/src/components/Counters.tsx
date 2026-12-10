@@ -3,8 +3,62 @@ import type { GapItem, GapState, Lang } from '@gapmap/shared';
 import { UI_STRINGS, formatCategory, type UiLang } from '../lib/uiStrings';
 
 type VisibleState = Exclude<GapState, 'existing'>;
+type SortMode = 'sitelinks' | 'alpha';
 
 const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
+
+const PANEL_MICROCOPY: Record<
+  UiLang,
+  {
+    coverageLabel: string;
+    coveredWord: string;
+    topStatesTitle: string;
+    allCategories: string;
+    sortSitelinks: string;
+    sortAlpha: string;
+  }
+> = {
+  en: {
+    coverageLabel: 'Edition coverage',
+    coveredWord: 'covered',
+    topStatesTitle: 'Top gap states',
+    allCategories: 'All',
+    sortSitelinks: 'Sitelinks ↓',
+    sortAlpha: 'A–Z',
+  },
+  ha: {
+    coverageLabel: 'Cikar shafi',
+    coveredWord: 'an rufe',
+    topStatesTitle: 'Jihohin da ke da gibi',
+    allCategories: 'Duka',
+    sortSitelinks: 'Hanyoyi ↓',
+    sortAlpha: 'A–Z',
+  },
+  yo: {
+    coverageLabel: 'Ìbòrí ẹ̀dà',
+    coveredWord: 'ti parí',
+    topStatesTitle: 'Ìpínlẹ̀ tó ní àlàfo jù',
+    allCategories: 'Gbogbo',
+    sortSitelinks: 'Ìjápọ̀ ↓',
+    sortAlpha: 'A–Z',
+  },
+  ig: {
+    coverageLabel: 'Mkpuchi mbipụta',
+    coveredWord: 'emechiri',
+    topStatesTitle: 'Steeti nwere oghere kacha',
+    allCategories: 'Niile',
+    sortSitelinks: 'Njikọ ↓',
+    sortAlpha: 'A–Z',
+  },
+  pcm: {
+    coverageLabel: 'Edition coverage',
+    coveredWord: 'don cover',
+    topStatesTitle: 'States with pass gap',
+    allCategories: 'All',
+    sortSitelinks: 'Sitelinks ↓',
+    sortAlpha: 'A–Z',
+  },
+};
 
 // Normalizes state names across GeoJSON sources (e.g., "Lagos State" -> "lagos", "Federal Capital Territory" -> "fct")
 export function normalizeStateName(raw?: string | null): string {
@@ -36,6 +90,7 @@ interface Props {
   selectedItem: GapItem | null;
   onSelectItem: (item: GapItem) => void;
   selectedRegion: string | null;
+  onSelectRegion?: (region: string) => void;
   onClearRegion: () => void;
   onSearchFocus?: () => void;
 }
@@ -47,13 +102,19 @@ export function Counters({
   selectedItem,
   onSelectItem,
   selectedRegion,
+  onSelectRegion,
   onClearRegion,
   onSearchFocus,
 }: Props) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('sitelinks');
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const t = UI_STRINGS[uiLang];
+  const copy = PANEL_MICROCOPY[uiLang];
 
   // Scope base items to the clicked state polygon if one is selected
   const regionScopedItems = useMemo(() => {
@@ -77,7 +138,70 @@ export function Counters({
     return result;
   }, [regionScopedItems, lang]);
 
-  // Filter by status + search query, sorted by sitelinks descending
+  // Coverage percentages for the segmented Wikimedia progress bar
+  const coverageStats = useMemo(() => {
+    const covered = counts.existing + counts.closed;
+    const confirmed = counts.confirmed;
+    const open = counts.open;
+    const denominator = covered + confirmed + open;
+
+    if (denominator === 0) {
+      return { percent: 0, coveredPct: 0, confirmedPct: 0, openPct: 0 };
+    }
+
+    const coveredPct = (covered / denominator) * 100;
+    const confirmedPct = (confirmed / denominator) * 100;
+    const openPct = (open / denominator) * 100;
+    const percent = Math.round(((covered + confirmed) / denominator) * 1000) / 10;
+
+    return { percent, coveredPct, confirmedPct, openPct };
+  }, [counts]);
+
+  // Top 6 states ranked by open gaps in the active Wikipedia edition
+  const topGapStates = useMemo(() => {
+    const map = new Map<string, { label: string; open: number; total: number }>();
+
+    for (const item of items) {
+      if (!item.region) continue;
+      const key = normalizeStateName(item.region);
+      if (!key) continue;
+
+      const entry = map.get(key) ?? { label: item.region.trim(), open: 0, total: 0 };
+      const st = item.state[lang];
+      if (st !== 'removed') entry.total++;
+      if (st === 'open') entry.open++;
+      map.set(key, entry);
+    }
+
+    return Array.from(map.values())
+      .filter((entry) => entry.open > 0)
+      .sort((a, b) => b.open - a.open)
+      .slice(0, 6);
+  }, [items, lang]);
+
+  // Top categories available in the current region scope
+  const topCategories = useMemo(() => {
+    const freq = new Map<string, number>();
+    for (const item of regionScopedItems) {
+      if (item.state[lang] === 'existing') continue;
+      const cat = item.category.trim().toLowerCase();
+      if (!cat) continue;
+      freq.set(cat, (freq.get(cat) ?? 0) + 1);
+    }
+
+    return Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([cat, count]) => ({ key: cat, count }));
+  }, [regionScopedItems, lang]);
+
+  // Reset category filter if switching states removes that category
+  const activeCategory =
+    categoryFilter === 'all' || topCategories.some((c) => c.key === categoryFilter)
+      ? categoryFilter
+      : 'all';
+
+  // Filter by status, category, and search query, then sort
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
 
@@ -86,6 +210,9 @@ export function Counters({
         const itemState = item.state[lang];
         if (itemState === 'existing') return false;
         if (statusFilter !== 'all' && itemState !== statusFilter) return false;
+        if (activeCategory !== 'all' && item.category.trim().toLowerCase() !== activeCategory) {
+          return false;
+        }
         if (!q) return true;
 
         return (
@@ -95,22 +222,56 @@ export function Counters({
           (item.region?.toLowerCase().includes(q) ?? false)
         );
       })
-      .sort((a, b) => b.sitelinks - a.sitelinks);
-  }, [regionScopedItems, lang, query, statusFilter]);
+      .sort((a, b) =>
+        sortMode === 'alpha' ? a.label.localeCompare(b.label) : b.sitelinks - a.sitelinks,
+      );
+  }, [regionScopedItems, lang, query, statusFilter, activeCategory, sortMode]);
 
   const toggleFilter = (state: VisibleState) => {
     setStatusFilter((prev) => (prev === state ? 'all' : state));
   };
 
   const handleCardClick = (item: GapItem) => {
-    searchInputRef.current?.blur();
     onSelectItem({ ...item });
+    searchInputRef.current?.blur();
   };
 
   const totalVisibleInScope = regionScopedItems.length - counts.existing;
+  const hasActiveFilters = Boolean(query) || statusFilter !== 'all' || activeCategory !== 'all';
 
   return (
     <div className="panel-content">
+      {/* Segmented Wikimedia Coverage Bar */}
+      <div className="coverage-card">
+        <div className="coverage-card__header">
+          <span className="coverage-card__title">
+            {selectedRegion ? selectedRegion : copy.coverageLabel}
+          </span>
+          <span className="coverage-card__stat">
+            <strong>{coverageStats.percent}%</strong> {copy.coveredWord}
+          </span>
+        </div>
+
+        <div
+          className="coverage-bar"
+          role="img"
+          aria-label={`${coverageStats.percent}% ${copy.coveredWord}`}
+        >
+          <span
+            className="coverage-bar__seg coverage-bar__seg--closed"
+            style={{ width: `${coverageStats.coveredPct}%` }}
+          />
+          <span
+            className="coverage-bar__seg coverage-bar__seg--confirmed"
+            style={{ width: `${coverageStats.confirmedPct}%` }}
+          />
+          <span
+            className="coverage-bar__seg coverage-bar__seg--open"
+            style={{ width: `${coverageStats.openPct}%` }}
+          />
+        </div>
+      </div>
+
       {/* Active State Polygon Filter Banner */}
       {selectedRegion && (
         <div className="region-filter-banner" role="status">
@@ -127,6 +288,40 @@ export function Counters({
           >
             ×
           </button>
+        </div>
+      )}
+
+      {/* Collapsible Top Gap States Leaderboard (when viewing all of Nigeria) */}
+      {!selectedRegion && topGapStates.length > 0 && (
+        <div className="leaderboard">
+          <button
+            type="button"
+            className="leaderboard__toggle"
+            aria-expanded={showLeaderboard}
+            onClick={() => setShowLeaderboard((prev) => !prev)}
+          >
+            <span>{copy.topStatesTitle}</span>
+            <span className="leaderboard__chevron" aria-hidden="true">
+              {showLeaderboard ? '▴' : '▾'}
+            </span>
+          </button>
+
+          {showLeaderboard && (
+            <div className="leaderboard__grid">
+              {topGapStates.map((st) => (
+                <button
+                  key={st.label}
+                  type="button"
+                  className="leaderboard__chip"
+                  onClick={() => onSelectRegion?.(st.label)}
+                  disabled={!onSelectRegion}
+                >
+                  <span className="leaderboard__state">{st.label}</span>
+                  <span className="leaderboard__badge">{st.open}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -153,35 +348,70 @@ export function Counters({
         })}
       </ul>
 
-      {/* Live Search Input */}
-      <div className="panel-search">
-        <div className="panel-search__field">
-          <input
-            ref={searchInputRef}
-            type="search"
-            className="panel-search__input"
-            value={query}
-            onFocus={onSearchFocus}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            aria-label={t.searchPlaceholder}
-          />
-          {query && (
+      {/* Horizontal Category Filter Pills */}
+      {topCategories.length > 0 && (
+        <div className="category-strip" role="group" aria-label="Filter by category">
+          <button
+            type="button"
+            className={`category-chip ${activeCategory === 'all' ? 'category-chip--active' : ''}`}
+            onClick={() => setCategoryFilter('all')}
+          >
+            {copy.allCategories}
+          </button>
+          {topCategories.map(({ key, count }) => (
             <button
+              key={key}
               type="button"
-              className="panel-search__inline-clear"
-              aria-label={t.clearSearch}
-              onClick={() => {
-                setQuery('');
-                searchInputRef.current?.focus();
-              }}
+              className={`category-chip ${activeCategory === key ? 'category-chip--active' : ''}`}
+              onClick={() => setCategoryFilter((prev) => (prev === key ? 'all' : key))}
             >
-              ×
+              <span>{formatCategory(key, uiLang)}</span>
+              <span className="category-chip__count">{count}</span>
             </button>
-          )}
+          ))}
+        </div>
+      )}
+
+      {/* Live Search Input + Sort Toggle */}
+      <div className="panel-search">
+        <div className="panel-search__row">
+          <div className="panel-search__field">
+            <input
+              ref={searchInputRef}
+              type="search"
+              className="panel-search__input"
+              value={query}
+              onFocus={onSearchFocus}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchPlaceholder}
+            />
+            {query && (
+              <button
+                type="button"
+                className="panel-search__inline-clear"
+                aria-label={t.clearSearch}
+                onClick={() => {
+                  setQuery('');
+                  searchInputRef.current?.focus();
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="sort-toggle-btn"
+            onClick={() => setSortMode((prev) => (prev === 'sitelinks' ? 'alpha' : 'sitelinks'))}
+            title="Toggle sort order"
+          >
+            {sortMode === 'sitelinks' ? copy.sortSitelinks : copy.sortAlpha}
+          </button>
         </div>
 
-        {(query || statusFilter !== 'all') && (
+        {hasActiveFilters && (
           <div className="panel-search__meta">
             <span>
               {filteredItems.length} / {totalVisibleInScope}
@@ -192,6 +422,7 @@ export function Counters({
               onClick={() => {
                 setQuery('');
                 setStatusFilter('all');
+                setCategoryFilter('all');
               }}
             >
               {t.clearSearch}

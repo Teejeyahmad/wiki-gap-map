@@ -13,7 +13,12 @@ import type { Feature, FeatureCollection, Geometry, Point } from 'geojson';
 import { LANGS, type GapItem, type GapState, type Lang } from '@gapmap/shared';
 import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
 import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
-import { getEditButtonUrl, getEnglishArticleUrl, getTargetArticleUrl } from '../utils/wikiLinks';
+import {
+  copyStarterStub,
+  getEditButtonUrl,
+  getEnglishArticleUrl,
+  getTargetArticleUrl,
+} from '../utils/wikiLinks';
 import '../lib/maplibreSetup';
 
 // Tight bounds around Nigeria + wide panning box so portrait mobile viewports can pan/zoom freely
@@ -25,6 +30,50 @@ const MOBILE_BREAKPOINT_PX = 760;
 const ITEMS_SOURCE_ID = 'items';
 const STATES_SOURCE_ID = 'nigeria-states';
 const BORDER_SOURCE_ID = 'nigeria-border';
+
+type VisibleState = Exclude<GapState, 'existing'>;
+const LEGEND_STATES: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
+
+const MAP_MICROCOPY: Record<
+  UiLang,
+  {
+    copyStub: string;
+    copiedStub: string;
+    legendTitle: string;
+    toggleLegend: string;
+  }
+> = {
+  en: {
+    copyStub: 'Copy stub',
+    copiedStub: 'Copied!',
+    legendTitle: 'Gap status',
+    toggleLegend: 'Toggle map legend',
+  },
+  ha: {
+    copyStub: 'Kwafi samfuri',
+    copiedStub: 'An kwafi!',
+    legendTitle: 'Matsayin gibi',
+    toggleLegend: 'Buɗe ko rufe maʼanar launuka',
+  },
+  yo: {
+    copyStub: 'Da àpẹẹrẹ kọ',
+    copiedStub: 'Ti da kọ!',
+    legendTitle: 'Ipò àlàfo',
+    toggleLegend: 'Ṣí tàbí pa àlàyé àwọ̀',
+  },
+  ig: {
+    copyStub: 'Detuo ndebiri',
+    copiedStub: 'Edetuola!',
+    legendTitle: 'Ọnọdụ oghere',
+    toggleLegend: 'Gbanwee nkọwa agba maapụ',
+  },
+  pcm: {
+    copyStub: 'Copy stub',
+    copiedStub: 'Don copy!',
+    legendTitle: 'Gap status',
+    toggleLegend: 'Show or hide map key',
+  },
+};
 
 function isValidLang(value: string): value is Lang {
   return LANGS.includes(value as Lang);
@@ -69,6 +118,8 @@ function toGeoJson(items: readonly GapItem[], lang: Lang): FeatureCollection<Poi
           label: item.label,
           category: item.category,
           region: item.region ?? '',
+          lat: item.lat,
+          lng: item.lng,
           sitelinks: item.sitelinks,
           state: item.state[lang],
           enUrl: item.enUrl ?? '',
@@ -172,8 +223,47 @@ function safeFitBounds(
   }
 }
 
+function propsToGapItem(props: Record<string, unknown>): GapItem {
+  const rawLang = String(props.lang ?? 'ha');
+  const activeLang: Lang = isValidLang(rawLang) ? rawLang : 'ha';
+  const rawState = String(props.state ?? 'open');
+  const rawEnUrl = typeof props.enUrl === 'string' && props.enUrl ? props.enUrl : undefined;
+  const rawTargetUrl =
+    typeof props.targetUrl === 'string' && props.targetUrl ? props.targetUrl : undefined;
+  const rawRegion = typeof props.region === 'string' && props.region ? props.region : undefined;
+
+  const itemState: GapState =
+    rawState === 'open' ||
+    rawState === 'closed' ||
+    rawState === 'confirmed' ||
+    rawState === 'removed' ||
+    rawState === 'existing'
+      ? rawState
+      : 'open';
+
+  return {
+    qid: String(props.qid ?? ''),
+    label: String(props.label ?? 'Untitled'),
+    category: String(props.category ?? ''),
+    ...(rawRegion ? { region: rawRegion } : {}),
+    lat: Number(props.lat ?? 0),
+    lng: Number(props.lng ?? 0),
+    sitelinks: Number(props.sitelinks ?? 0),
+    ...(rawEnUrl ? { enUrl: rawEnUrl } : {}),
+    ...(rawTargetUrl ? { urls: { [activeLang]: rawTargetUrl } } : {}),
+    state: {
+      ha: 'open',
+      yo: 'open',
+      ig: 'open',
+      pcm: 'open',
+      [activeLang]: itemState,
+    },
+  };
+}
+
 function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en'): string {
   const strings = UI_STRINGS[uiLang] ?? UI_STRINGS.en;
+  const copy = MAP_MICROCOPY[uiLang] ?? MAP_MICROCOPY.en;
 
   const rawLabel = String(props.label ?? 'Untitled');
   const rawQid = String(props.qid ?? '');
@@ -181,9 +271,6 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
   const activeLang: Lang = isValidLang(rawLang) ? rawLang : 'ha';
   const rawCategory = String(props.category ?? '');
   const rawState = String(props.state ?? 'open');
-  const rawEnUrl = typeof props.enUrl === 'string' && props.enUrl ? props.enUrl : undefined;
-  const rawTargetUrl =
-    typeof props.targetUrl === 'string' && props.targetUrl ? props.targetUrl : undefined;
 
   const translatedStatus =
     rawState in strings.states ? strings.states[rawState as keyof typeof strings.states] : rawState;
@@ -195,34 +282,10 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
   const region = escapeHtml(String(props.region ?? ''));
   const sitelinks = Number(props.sitelinks ?? 0);
   const editLabel = escapeHtml(strings.editArticle ?? 'Edit');
+  const copyStubLabel = escapeHtml(copy.copyStub);
   const sitelinksLabel = escapeHtml(strings.sitelinksLabel);
 
-  const itemState: GapState =
-    rawState === 'open' ||
-    rawState === 'closed' ||
-    rawState === 'confirmed' ||
-    rawState === 'removed' ||
-    rawState === 'existing'
-      ? rawState
-      : 'open';
-
-  const itemForLinks: GapItem = {
-    qid: rawQid,
-    label: rawLabel,
-    category: rawCategory,
-    lat: 0,
-    lng: 0,
-    sitelinks,
-    ...(rawEnUrl ? { enUrl: rawEnUrl } : {}),
-    ...(rawTargetUrl ? { urls: { [activeLang]: rawTargetUrl } } : {}),
-    state: {
-      ha: 'open',
-      yo: 'open',
-      ig: 'open',
-      pcm: 'open',
-      [activeLang]: itemState,
-    },
-  };
+  const itemForLinks = propsToGapItem(props);
 
   const wikidataUrl = rawQid ? `https://www.wikidata.org/wiki/${encodeURIComponent(rawQid)}` : '';
   const wikipediaUrl = rawQid ? escapeHtml(getTargetArticleUrl(itemForLinks, activeLang)) : '';
@@ -233,22 +296,6 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
     <div class="map-popup">
       <div class="map-popup__header">
         <strong class="map-popup__title">${label}</strong>
-        ${
-          wikipediaEditUrl
-            ? `<a
-                 class="map-popup__edit-btn"
-                 href="${wikipediaEditUrl}"
-                 target="_blank"
-                 rel="noopener noreferrer"
-                 title="${editLabel} on ${escapeHtml(activeLang.toUpperCase())} Wikipedia"
-               >
-                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                 </svg>
-                 <span>${editLabel}</span>
-               </a>`
-            : ''
-        }
       </div>
 
       <div class="map-popup__meta">
@@ -261,6 +308,36 @@ function buildItemPopupHTML(props: Record<string, unknown>, uiLang: UiLang = 'en
       <div class="map-popup__stats">
         <span><strong>${sitelinks}</strong> Wikidata ${sitelinksLabel}</span>
       </div>
+
+      ${
+        wikipediaEditUrl
+          ? `<div class="map-popup__cta-row">
+               <a
+                 class="map-popup__edit-btn"
+                 href="${wikipediaEditUrl}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="${editLabel} on ${escapeHtml(activeLang.toUpperCase())} Wikipedia"
+               >
+                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                   <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                 </svg>
+                 <span>${editLabel}</span>
+               </a>
+               <button
+                 type="button"
+                 class="map-popup__stub-btn"
+                 data-action="copy-stub"
+               >
+                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                   <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                 </svg>
+                 <span data-stub-label>${copyStubLabel}</span>
+               </button>
+             </div>`
+          : ''
+      }
 
       <div class="map-popup__actions">
         ${
@@ -333,6 +410,12 @@ export function MapView({
   const [ready, setReady] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [zoomedState, setZoomedState] = useState<string | null>(null);
+  const [legendExpanded, setLegendExpanded] = useState(
+    () => typeof window === 'undefined' || window.innerWidth > MOBILE_BREAKPOINT_PX,
+  );
+
+  const t = UI_STRINGS[uiLang] ?? UI_STRINGS.en;
+  const copy = MAP_MICROCOPY[uiLang] ?? MAP_MICROCOPY.en;
 
   useEffect(() => {
     sheetHeightRef.current = sheetHeightVh;
@@ -392,7 +475,7 @@ export function MapView({
       closeOnClick: false,
       focusAfterOpen: false,
       anchor: 'bottom',
-      maxWidth: '280px',
+      maxWidth: '300px',
       offset: 12,
     });
     popupRef.current = itemPopup;
@@ -423,6 +506,49 @@ export function MapView({
       closeTimer = window.setTimeout(closePopup, 220);
     };
 
+    const bindPopupInteractions = () => {
+      const popupEl = itemPopup.getElement();
+      if (!popupEl || popupEl.dataset.eventsBound) return;
+      popupEl.dataset.eventsBound = 'true';
+
+      popupEl.addEventListener('mouseenter', clearCloseTimer);
+      popupEl.addEventListener('mouseleave', scheduleClose);
+
+      popupEl.addEventListener('click', async (event) => {
+        const target = event.target as HTMLElement | null;
+        const stubBtn = target?.closest<HTMLButtonElement>('[data-action="copy-stub"]');
+        if (!stubBtn || !activePopupPropsRef.current) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const currentProps = activePopupPropsRef.current;
+        const qid = String(currentProps.qid ?? '');
+        const activeLang = langRef.current;
+        const matched = itemsRef.current.find((item) => item.qid === qid);
+        const itemForStub = matched ?? propsToGapItem(currentProps);
+
+        const copied = await copyStarterStub(itemForStub, activeLang);
+        if (!copied) return;
+
+        const labelEl = stubBtn.querySelector<HTMLElement>('[data-stub-label]');
+        const activeCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
+
+        stubBtn.classList.add('map-popup__stub-btn--copied');
+        if (labelEl) {
+          labelEl.textContent = activeCopy.copiedStub;
+        }
+
+        window.setTimeout(() => {
+          stubBtn.classList.remove('map-popup__stub-btn--copied');
+          if (labelEl) {
+            const latestCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
+            labelEl.textContent = latestCopy.copyStub;
+          }
+        }, 2_000);
+      });
+    };
+
     const openPinPopup = (
       coords: [number, number],
       props: Record<string, unknown>,
@@ -432,13 +558,7 @@ export function MapView({
       activePopupPropsRef.current = props;
       itemPopup.setLngLat(coords).setHTML(buildItemPopupHTML(props, uiLangRef.current)).addTo(map);
       if (pin) isPopupPinnedRef.current = true;
-
-      const popupEl = itemPopup.getElement();
-      if (popupEl && !popupEl.dataset.hoverBound) {
-        popupEl.dataset.hoverBound = 'true';
-        popupEl.addEventListener('mouseenter', clearCloseTimer);
-        popupEl.addEventListener('mouseleave', scheduleClose);
-      }
+      bindPopupInteractions();
     };
 
     itemPopup.on('close', () => {
@@ -911,6 +1031,8 @@ export function MapView({
       label: selectedItem.label,
       category: selectedItem.category,
       region: selectedItem.region ?? '',
+      lat: selectedItem.lat,
+      lng: selectedItem.lng,
       sitelinks: selectedItem.sitelinks,
       state: selectedItem.state[currentLang],
       enUrl: selectedItem.enUrl ?? '',
@@ -942,6 +1064,43 @@ export function MapView({
       if (!popup.isOpen()) {
         popup.addTo(map);
       }
+
+      const popupEl = popup.getElement();
+      if (popupEl && !popupEl.dataset.eventsBound) {
+        popupEl.dataset.eventsBound = 'true';
+        popupEl.addEventListener('click', async (event) => {
+          const target = event.target as HTMLElement | null;
+          const stubBtn = target?.closest<HTMLButtonElement>('[data-action="copy-stub"]');
+          if (!stubBtn || !activePopupPropsRef.current) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          const props = activePopupPropsRef.current;
+          const qid = String(props.qid ?? '');
+          const matched = itemsRef.current.find((item) => item.qid === qid);
+          const itemForStub = matched ?? propsToGapItem(props);
+
+          const copied = await copyStarterStub(itemForStub, langRef.current);
+          if (!copied) return;
+
+          const labelEl = stubBtn.querySelector<HTMLElement>('[data-stub-label]');
+          const activeCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
+
+          stubBtn.classList.add('map-popup__stub-btn--copied');
+          if (labelEl) {
+            labelEl.textContent = activeCopy.copiedStub;
+          }
+
+          window.setTimeout(() => {
+            stubBtn.classList.remove('map-popup__stub-btn--copied');
+            if (labelEl) {
+              const latestCopy = MAP_MICROCOPY[uiLangRef.current] ?? MAP_MICROCOPY.en;
+              labelEl.textContent = latestCopy.copyStub;
+            }
+          }, 2_000);
+        });
+      }
     });
 
     return () => {
@@ -964,6 +1123,8 @@ export function MapView({
           label: latestItem.label,
           category: latestItem.category,
           region: latestItem.region ?? '',
+          lat: latestItem.lat,
+          lng: latestItem.lng,
           sitelinks: latestItem.sitelinks,
           state: latestItem.state[lang],
           enUrl: latestItem.enUrl ?? '',
@@ -1018,6 +1179,46 @@ export function MapView({
           )}
         </div>
       )}
+
+      {/* Floating Sheet-Aware Gap Status Legend */}
+      <div className={`map-legend ${legendExpanded ? 'map-legend--expanded' : ''}`}>
+        <button
+          type="button"
+          className="map-legend__toggle"
+          aria-expanded={legendExpanded}
+          aria-label={copy.toggleLegend}
+          onClick={() => setLegendExpanded((prev) => !prev)}
+        >
+          <span className="map-legend__dots-preview" aria-hidden="true">
+            {LEGEND_STATES.map((state) => (
+              <span
+                key={state}
+                className="map-legend__dot"
+                style={{ background: `var(--state-${state})` }}
+              />
+            ))}
+          </span>
+          <span className="map-legend__heading">{copy.legendTitle}</span>
+          <span className="map-legend__chevron" aria-hidden="true">
+            {legendExpanded ? '▾' : '▴'}
+          </span>
+        </button>
+
+        {legendExpanded && (
+          <ul className="map-legend__list" role="list">
+            {LEGEND_STATES.map((state) => (
+              <li key={state} className="map-legend__item">
+                <span
+                  className="map-legend__dot"
+                  style={{ background: `var(--state-${state})` }}
+                  aria-hidden="true"
+                />
+                <span>{t.states[state]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
