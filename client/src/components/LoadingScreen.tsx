@@ -1,68 +1,147 @@
-import { useEffect, useState } from 'react';
-import { UI_STRINGS, formatSplashLoaded, type UiLang } from '../lib/uiStrings';
-import { BrandLogo } from './BrandLogo';
+import { useEffect, useRef, useState } from 'react';
+import type { UiLang } from '../lib/uiStrings';
 
-interface LoadingScreenProps {
+interface Props {
   isLoading: boolean;
-  itemCount: number;
+  itemCount?: number;
   uiLang?: UiLang;
 }
 
-export function LoadingScreen({ isLoading, itemCount, uiLang = 'en' }: LoadingScreenProps) {
-  const [unmounted, setUnmounted] = useState(!isLoading);
-  const t = UI_STRINGS[uiLang];
+const MIN_DISPLAY_MS = 1750;
+const EXIT_FADE_MS = 550;
+
+const SPLASH_COPY: Record<
+  UiLang,
+  {
+    subtitle: string;
+    loadingStatus: string;
+    readyStatus: (count: number) => string;
+  }
+> = {
+  en: {
+    subtitle: 'Nigerian Knowledge Coverage Atlas',
+    loadingStatus: 'Calibrating survey coordinates & Wikidata…',
+    readyStatus: (count) => `Loaded ${count.toLocaleString()} entities across 36 states & FCT`,
+  },
+  ha: {
+    subtitle: 'Taswirar Cikar Ilimin Najeriya',
+    loadingStatus: 'Ana daidaita taswira da bayanan Wikidata…',
+    readyStatus: (count) => `An shirya abubuwa ${count.toLocaleString()} a jihohi 36 da FCT`,
+  },
+  yo: {
+    subtitle: 'Àwòrán Ìbòrí Ìmọ̀ Nàìjíríà',
+    loadingStatus: 'Ń ṣètò àwòrán ilẹ̀ àti dátà Wikidata…',
+    readyStatus: (count) => `Àkọọ́lẹ̀ ${count.toLocaleString()} ti ṣetán ní ìpínlẹ̀ 36 àti FCT`,
+  },
+  ig: {
+    subtitle: 'Maapụ Mkpuchi Amamihe Naịjirịa',
+    loadingStatus: 'Na-ahazi nhazi maapụ na data Wikidata…',
+    readyStatus: (count) => `E tinyere isiokwu ${count.toLocaleString()} n’ofe steeti 36 na FCT`,
+  },
+  pcm: {
+    subtitle: 'Nigeria Wikipedia Knowledge Map',
+    loadingStatus: 'De set survey map & Wikidata records…',
+    readyStatus: (count) => `Don load ${count.toLocaleString()} places across 36 states & FCT`,
+  },
+};
+
+export function LoadingScreen({ isLoading, itemCount = 0, uiLang = 'en' }: Props) {
+  const mountedAtRef = useRef<number>(
+    typeof performance !== 'undefined' ? performance.now() : Date.now(),
+  );
+  const [exiting, setExiting] = useState(false);
+  const [unmounted, setUnmounted] = useState(false);
+
+  const copy = SPLASH_COPY[uiLang] ?? SPLASH_COPY.en;
 
   useEffect(() => {
-    if (isLoading) {
-      setUnmounted(false);
-      return;
-    }
+    if (isLoading) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const elapsed = now - mountedAtRef.current;
+    const remainingHold = Math.max(0, MIN_DISPLAY_MS - elapsed);
 
-    if (prefersReducedMotion) {
-      setUnmounted(true);
-      return;
-    }
+    let unmountTimer: number | null = null;
+    const exitTimer = window.setTimeout(() => {
+      setExiting(true);
+      unmountTimer = window.setTimeout(() => {
+        setUnmounted(true);
+      }, EXIT_FADE_MS);
+    }, remainingHold);
 
-    const exitTimer = window.setTimeout(() => setUnmounted(true), 220);
-    return () => window.clearTimeout(exitTimer);
+    return () => {
+      window.clearTimeout(exitTimer);
+      if (unmountTimer !== null) {
+        window.clearTimeout(unmountTimer);
+      }
+    };
   }, [isLoading]);
 
   if (unmounted) return null;
 
   return (
     <div
-      className={`splash-screen ${isLoading ? 'splash-screen--visible' : 'splash-screen--hidden'}`}
+      className={`splash-screen ${exiting ? 'splash-screen--hidden' : 'splash-screen--visible'}`}
       role="status"
       aria-live="polite"
-      aria-label={t.appTitle}
+      aria-busy={!exiting}
     >
-      <div className="splash-screen__backdrop" />
+      <div className="splash-screen__backdrop" aria-hidden="true" />
 
-      <div className="splash-screen__card">
-        <div className="splash-screen__plate-id" aria-hidden="true">
-          <span>NG-ATLAS</span>
-          <span>4°N–14°N · 3°E–15°E</span>
+      <div className="splash-screen__stage">
+        {/* Centered Cartographic Beacon */}
+        <div className="splash-beacon" aria-hidden="true">
+          <span className="splash-beacon__ring splash-beacon__ring--outer" />
+          <span className="splash-beacon__ring splash-beacon__ring--inner" />
+          <div className="splash-beacon__core">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <circle
+                cx="16"
+                cy="16"
+                r="12"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeDasharray="2.5 2.5"
+                opacity="0.55"
+              />
+              <path
+                d="M16 6.5C11.86 6.5 8.5 9.86 8.5 14C8.5 19.35 16 26 16 26C16 26 23.5 19.35 23.5 14C23.5 9.86 20.14 6.5 16 6.5Z"
+                fill="currentColor"
+                fillOpacity="0.16"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <circle cx="16" cy="14" r="2.75" fill="var(--state-closed)" />
+            </svg>
+          </div>
         </div>
 
-        <BrandLogo size="lg" />
+        {/* Crisp Editorial Title */}
+        <h1 className="splash-screen__title">
+          WikiNaija <em>Atlas</em>
+        </h1>
+        <p className="splash-screen__subtitle">{copy.subtitle}</p>
 
-        <p className="splash-screen__tagline">{t.splashTagline}</p>
+        {/* 4 Nigerian Wikipedia Editions Indicator */}
+        <div className="splash-editions" aria-hidden="true">
+          <span className="splash-editions__pill">HA</span>
+          <span className="splash-editions__dot">·</span>
+          <span className="splash-editions__pill">YO</span>
+          <span className="splash-editions__dot">·</span>
+          <span className="splash-editions__pill">IG</span>
+          <span className="splash-editions__dot">·</span>
+          <span className="splash-editions__pill">PCM</span>
+        </div>
 
-        <div
-          className="splash-screen__progress"
-          role="progressbar"
-          aria-valuetext={t.splashConnecting}
-        >
+        {/* Sleek Hairline Sweep */}
+        <div className="splash-screen__progress" aria-hidden="true">
           <div className="splash-screen__progress-bar" />
         </div>
 
-        <span className="splash-screen__status">
-          {itemCount > 0 ? formatSplashLoaded(uiLang, itemCount) : t.splashConnecting}
-        </span>
+        <p className="splash-screen__status">
+          {!isLoading && itemCount > 0 ? copy.readyStatus(itemCount) : copy.loadingStatus}
+        </p>
       </div>
     </div>
   );

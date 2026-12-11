@@ -719,9 +719,9 @@ export function MapView({
         source: ITEMS_SOURCE_ID,
         filter: ['==', ['get', 'state'], 'open'],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 9.5],
+          'circle-radius': 6,
           'circle-color': getCircleColor(initialTheme),
-          'circle-opacity': 0.45,
+          'circle-opacity': 0.5,
         },
       });
 
@@ -991,15 +991,16 @@ export function MapView({
     map.setPaintProperty('items-dots-selected', 'circle-stroke-color', palette.borderLine);
   }, [ready, theme]);
 
-  // Pulse animation for active gap dots (pauses during camera movement)
+  // Pulse animation for active gap dots (uses scalar uniforms for 60fps production performance)
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     if (prefersReducedMotion) {
-      map.setPaintProperty('items-dots-pulse', 'circle-opacity', 0);
+      if (map.getLayer('items-dots-pulse')) {
+        map.setPaintProperty('items-dots-pulse', 'circle-opacity', 0);
+      }
       return;
     }
 
@@ -1007,24 +1008,19 @@ export function MapView({
     let frameId: number | null = null;
 
     const animate = (now: number) => {
-      if (!map.isMoving() && map.getLayer('items-dots-pulse')) {
+      if (map.getLayer('items-dots-pulse')) {
         const progress = (now % CYCLE_MS) / CYCLE_MS;
         const eased = 1 - Math.pow(1 - progress, 2);
 
-        const radiusAtZoom5 = 4.5 + eased * 8.5;
-        const radiusAtZoom10 = 9.5 + eased * 13;
-        const opacity = Number((0.46 * (1 - eased)).toFixed(3));
+        // Match core dot radius (4.5px at z5 -> 9.5px at z10) + 1.5px stroke clearance
+        const zoomFactor = Math.max(0, Math.min(1, (map.getZoom() - 5) / 5));
+        const baseRadius = 4.5 + zoomFactor * 5;
+        const pulseRadius = Number((baseRadius + 1.5 + eased * 10).toFixed(2));
+        const opacity = Number((0.55 * (1 - eased)).toFixed(3));
 
-        map.setPaintProperty('items-dots-pulse', 'circle-radius', [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          radiusAtZoom5,
-          10,
-          radiusAtZoom10,
-        ]);
+        map.setPaintProperty('items-dots-pulse', 'circle-radius', pulseRadius);
         map.setPaintProperty('items-dots-pulse', 'circle-opacity', opacity);
+        map.triggerRepaint();
       }
 
       frameId = window.requestAnimationFrame(animate);

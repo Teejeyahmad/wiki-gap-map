@@ -16,7 +16,6 @@ type SortMode = 'sitelinks' | 'alpha';
 
 const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
 const EDITIONS: readonly Lang[] = ['ha', 'yo', 'ig', 'pcm'];
-const BLINDSPOT_MIN_SITELINKS = 15;
 
 const PANEL_MICROCOPY: Record<
   UiLang,
@@ -26,8 +25,8 @@ const PANEL_MICROCOPY: Record<
     topStatesTitle: string;
     allCategories: string;
     allZones: string;
-    blindspotsLabel: string;
-    blindspotsHint: string;
+    zoneFilterAria: string;
+    categoryFilterAria: string;
     sortSitelinks: string;
     sortAlpha: string;
     resetFilters: string;
@@ -37,10 +36,10 @@ const PANEL_MICROCOPY: Record<
     coverageLabel: 'Coverage',
     coveredWord: 'covered',
     topStatesTitle: 'Top gap states',
-    allCategories: 'All',
-    allZones: 'All NG',
-    blindspotsLabel: 'Blindspots 15+',
-    blindspotsHint: 'Entities in 15+ global Wikipedias missing here',
+    allCategories: 'All categories',
+    allZones: 'All zones',
+    zoneFilterAria: 'Filter by geopolitical zone',
+    categoryFilterAria: 'Filter by category',
     sortSitelinks: 'Sitelinks ↓',
     sortAlpha: 'A–Z',
     resetFilters: 'Reset all filters',
@@ -49,10 +48,10 @@ const PANEL_MICROCOPY: Record<
     coverageLabel: 'Cikar shafi',
     coveredWord: 'an rufe',
     topStatesTitle: 'Jihohin da ke da gibi',
-    allCategories: 'Duka',
-    allZones: 'Duka NG',
-    blindspotsLabel: 'Manyan gibi 15+',
-    blindspotsHint: 'Abubuwan da ke da shafi 15+ a duniya amma babu a nan',
+    allCategories: 'Duka rukunai',
+    allZones: 'Duka yankuna',
+    zoneFilterAria: 'Tace ta yanki',
+    categoryFilterAria: 'Tace ta rukuni',
     sortSitelinks: 'Hanyoyi ↓',
     sortAlpha: 'A–Z',
     resetFilters: 'Sake saita tacewa',
@@ -61,10 +60,10 @@ const PANEL_MICROCOPY: Record<
     coverageLabel: 'Ìbòrí',
     coveredWord: 'ti parí',
     topStatesTitle: 'Ìpínlẹ̀ tó ní àlàfo',
-    allCategories: 'Gbogbo',
-    allZones: 'Gbogbo NG',
-    blindspotsLabel: 'Àlàfo ńlá 15+',
-    blindspotsHint: 'Àwọn àkọọ́lẹ̀ tó wà ní èdè 15+ àgbáyé tó kù níhìn-ín',
+    allCategories: 'Gbogbo ẹ̀ka',
+    allZones: 'Gbogbo agbègbè',
+    zoneFilterAria: 'Ṣe àlẹ̀mọ́ ní agbègbè',
+    categoryFilterAria: 'Ṣe àlẹ̀mọ́ ní ẹ̀ka',
     sortSitelinks: 'Ìjápọ̀ ↓',
     sortAlpha: 'A–Z',
     resetFilters: 'Tún àlẹ̀mọ́ ṣe',
@@ -73,10 +72,10 @@ const PANEL_MICROCOPY: Record<
     coverageLabel: 'Mkpuchi',
     coveredWord: 'emechiri',
     topStatesTitle: 'Steeti nwere oghere',
-    allCategories: 'Niile',
-    allZones: 'Niile NG',
-    blindspotsLabel: 'Oghere ukwu 15+',
-    blindspotsHint: 'Isiokwu dị n’asụsụ 15+ nke ụwa mana adịghị ebe a',
+    allCategories: 'Ụdị niile',
+    allZones: 'Mpaghara niile',
+    zoneFilterAria: 'Kpochaa site na mpaghara',
+    categoryFilterAria: 'Kpochaa site na ụdị',
     sortSitelinks: 'Njikọ ↓',
     sortAlpha: 'A–Z',
     resetFilters: 'Tọgharia nzacha',
@@ -85,10 +84,10 @@ const PANEL_MICROCOPY: Record<
     coverageLabel: 'Coverage',
     coveredWord: 'don cover',
     topStatesTitle: 'Top gap states',
-    allCategories: 'All',
-    allZones: 'All NG',
-    blindspotsLabel: 'Blindspots 15+',
-    blindspotsHint: 'Topics wey get 15+ global Wiki pages but missing here',
+    allCategories: 'All categories',
+    allZones: 'All zones',
+    zoneFilterAria: 'Filter by geopolitical zone',
+    categoryFilterAria: 'Filter by category',
     sortSitelinks: 'Sitelinks ↓',
     sortAlpha: 'A–Z',
     resetFilters: 'Reset all filters',
@@ -129,7 +128,6 @@ export function Counters({
   const [zoneFilter, setZoneFilter] = useState<GeopoliticalZoneCode | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [blindspotsOnly, setBlindspotsOnly] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('sitelinks');
   const [showLeaderboard, setShowLeaderboard] = useState(false);
 
@@ -137,7 +135,7 @@ export function Counters({
   const t = UI_STRINGS[uiLang];
   const copy = PANEL_MICROCOPY[uiLang];
 
-  // Open gap counts per Nigerian Geopolitical Zone (for the 6-zone bar)
+  // Open gap counts per Nigerian Geopolitical Zone
   const zoneOpenCounts = useMemo(() => {
     const result: Record<GeopoliticalZoneCode, number> = {
       NC: 0,
@@ -173,7 +171,7 @@ export function Counters({
     return items;
   }, [items, selectedRegion, zoneFilter]);
 
-  // Counts automatically reflect the active state or geopolitical zone
+  // Counts reflect active state or geopolitical zone
   const counts = useMemo(() => {
     const result: Record<GapState, number> = {
       open: 0,
@@ -184,17 +182,6 @@ export function Counters({
     };
     for (const item of regionScopedItems) result[item.state[lang]]++;
     return result;
-  }, [regionScopedItems, lang]);
-
-  // High-notability entities (15+ global sitelinks) still missing in active language
-  const blindspotCount = useMemo(() => {
-    let count = 0;
-    for (const item of regionScopedItems) {
-      if (item.state[lang] === 'open' && item.sitelinks >= BLINDSPOT_MIN_SITELINKS) {
-        count++;
-      }
-    }
-    return count;
   }, [regionScopedItems, lang]);
 
   // Coverage percentages for the segmented survey bar
@@ -216,7 +203,7 @@ export function Counters({
     return { percent, coveredPct, confirmedPct, openPct };
   }, [counts]);
 
-  // Top 6 states ranked by open gaps (scoped to active zone if selected)
+  // Top 6 states ranked by open gaps
   const topGapStates = useMemo(() => {
     const map = new Map<string, { label: string; open: number; total: number }>();
 
@@ -242,28 +229,27 @@ export function Counters({
       .slice(0, 6);
   }, [items, lang, zoneFilter]);
 
-  // Top categories available in the current scope
-  const topCategories = useMemo(() => {
+  // All categories available in the current scope
+  const availableCategories = useMemo(() => {
     const freq = new Map<string, number>();
     for (const item of regionScopedItems) {
       if (item.state[lang] === 'existing') continue;
-      const cat = item.category.trim().toLowerCase();
+      const cat = item.category?.trim().toLowerCase();
       if (!cat) continue;
       freq.set(cat, (freq.get(cat) ?? 0) + 1);
     }
 
     return Array.from(freq.entries())
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
       .map(([cat, count]) => ({ key: cat, count }));
   }, [regionScopedItems, lang]);
 
   const activeCategory =
-    categoryFilter === 'all' || topCategories.some((c) => c.key === categoryFilter)
+    categoryFilter === 'all' || availableCategories.some((c) => c.key === categoryFilter)
       ? categoryFilter
       : 'all';
 
-  // Filter by status, blindspots, category, and search query, then sort
+  // Filter by status, category, and search query, then sort
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
 
@@ -271,13 +257,10 @@ export function Counters({
       .filter((item) => {
         const itemState = item.state[lang];
         if (itemState === 'existing') return false;
-        if (blindspotsOnly && (itemState !== 'open' || item.sitelinks < BLINDSPOT_MIN_SITELINKS)) {
+        if (statusFilter !== 'all' && itemState !== statusFilter) {
           return false;
         }
-        if (!blindspotsOnly && statusFilter !== 'all' && itemState !== statusFilter) {
-          return false;
-        }
-        if (activeCategory !== 'all' && item.category.trim().toLowerCase() !== activeCategory) {
+        if (activeCategory !== 'all' && (item.category ?? '').trim().toLowerCase() !== activeCategory) {
           return false;
         }
         if (!q) return true;
@@ -285,26 +268,17 @@ export function Counters({
         return (
           item.label.toLowerCase().includes(q) ||
           item.qid.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
+          (item.category ?? '').toLowerCase().includes(q) ||
           (item.region?.toLowerCase().includes(q) ?? false)
         );
       })
       .sort((a, b) =>
         sortMode === 'alpha' ? a.label.localeCompare(b.label) : b.sitelinks - a.sitelinks,
       );
-  }, [regionScopedItems, lang, query, blindspotsOnly, statusFilter, activeCategory, sortMode]);
+  }, [regionScopedItems, lang, query, statusFilter, activeCategory, sortMode]);
 
-  const toggleFilter = (state: VisibleState) => {
-    setBlindspotsOnly(false);
+  const toggleStatusFilter = (state: VisibleState) => {
     setStatusFilter((prev) => (prev === state ? 'all' : state));
-  };
-
-  const toggleBlindspots = () => {
-    setBlindspotsOnly((prev) => {
-      const next = !prev;
-      if (next) setStatusFilter('all');
-      return next;
-    });
   };
 
   const handleResetAll = () => {
@@ -312,7 +286,6 @@ export function Counters({
     setZoneFilter('all');
     setStatusFilter('all');
     setCategoryFilter('all');
-    setBlindspotsOnly(false);
     if (selectedRegion) onClearRegion();
   };
 
@@ -334,7 +307,6 @@ export function Counters({
     Boolean(query) ||
     statusFilter !== 'all' ||
     activeCategory !== 'all' ||
-    blindspotsOnly ||
     (!selectedRegion && zoneFilter !== 'all');
 
   return (
@@ -380,58 +352,36 @@ export function Counters({
         </div>
       </div>
 
-      {/* 2. Pinned Search Input + Sort Toggle */}
+      {/* 2. Pinned Search Bar */}
       <div className="panel-search">
-        <div className="panel-search__row">
-          <div className="panel-search__field">
-            <input
-              ref={searchInputRef}
-              type="search"
-              className="panel-search__input"
-              value={query}
-              onFocus={onSearchFocus}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              aria-label={t.searchPlaceholder}
-            />
-            {query && (
-              <button
-                type="button"
-                className="panel-search__inline-clear"
-                aria-label={t.clearSearch}
-                onClick={() => {
-                  setQuery('');
-                  searchInputRef.current?.focus();
-                }}
-              >
-                ×
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="sort-toggle-btn"
-            onClick={() => setSortMode((prev) => (prev === 'sitelinks' ? 'alpha' : 'sitelinks'))}
-            title="Toggle sort order"
-          >
-            {sortMode === 'sitelinks' ? copy.sortSitelinks : copy.sortAlpha}
-          </button>
-        </div>
-
-        {hasActiveFilters && (
-          <div className="panel-search__meta">
-            <span>
-              {filteredItems.length} / {totalVisibleInScope}
-            </span>
-            <button type="button" className="panel-search__clear" onClick={handleResetAll}>
-              {t.clearSearch}
+        <div className="panel-search__field">
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="panel-search__input"
+            value={query}
+            onFocus={onSearchFocus}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder}
+          />
+          {query && (
+            <button
+              type="button"
+              className="panel-search__inline-clear"
+              aria-label={t.clearSearch}
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
+            >
+              ×
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {/* 3. Unified Scroll Area: Zones, Status/Blindspot Filters & Cards */}
+      {/* 3. Unified Scroll Area: Status Pills, Dropdown Filter Row & Item Cards */}
       <div className="panel-scroll-area">
         {/* Active State Polygon Filter Banner */}
         {selectedRegion && (
@@ -452,36 +402,6 @@ export function Counters({
             >
               ×
             </button>
-          </div>
-        )}
-
-        {/* 6 Nigerian Geopolitical Zones Strip */}
-        {!selectedRegion && (
-          <div className="zone-strip" role="group" aria-label="Nigerian Geopolitical Zones">
-            <button
-              type="button"
-              className={`zone-chip ${zoneFilter === 'all' ? 'zone-chip--active' : ''}`}
-              aria-pressed={zoneFilter === 'all'}
-              onClick={() => setZoneFilter('all')}
-            >
-              {copy.allZones}
-            </button>
-            {GEOPOLITICAL_ZONES.map((zone) => {
-              const active = zoneFilter === zone.code;
-              return (
-                <button
-                  key={zone.code}
-                  type="button"
-                  className={`zone-chip ${active ? 'zone-chip--active' : ''}`}
-                  aria-pressed={active}
-                  title={zone.name}
-                  onClick={() => setZoneFilter((prev) => (prev === zone.code ? 'all' : zone.code))}
-                >
-                  <span className="zone-chip__code">{zone.code}</span>
-                  <span className="zone-chip__count">{zoneOpenCounts[zone.code]}</span>
-                </button>
-              );
-            })}
           </div>
         )}
 
@@ -506,33 +426,17 @@ export function Counters({
           </div>
         )}
 
-        {/* Single-Row Horizontal Status + Global Blindspots Pills */}
+        {/* 4 Core Wikimedia Gap Status Pills */}
         <ul className="counters" role="list">
-          <li>
-            <button
-              type="button"
-              className={`counter-btn counter-btn--blindspot ${blindspotsOnly ? 'counter-btn--active' : ''}`}
-              aria-pressed={blindspotsOnly}
-              title={copy.blindspotsHint}
-              onClick={toggleBlindspots}
-            >
-              <span className="blindspot-marker" aria-hidden="true">
-                ◎
-              </span>
-              <span className="counter-btn__label">{copy.blindspotsLabel}</span>
-              <strong className="counter-btn__count">{blindspotCount}</strong>
-            </button>
-          </li>
-
           {STATE_KEYS.map((state) => {
-            const active = !blindspotsOnly && statusFilter === state;
+            const active = statusFilter === state;
             return (
               <li key={state}>
                 <button
                   type="button"
                   className={`counter-btn ${active ? 'counter-btn--active' : ''}`}
                   aria-pressed={active}
-                  onClick={() => toggleFilter(state)}
+                  onClick={() => toggleStatusFilter(state)}
                 >
                   <span className="dot" style={{ background: `var(--state-${state})` }} />
                   <span className="counter-btn__label">{t.states[state]}</span>
@@ -543,29 +447,61 @@ export function Counters({
           })}
         </ul>
 
-        {/* Single-Row Horizontal Category Filter Pills */}
-        {topCategories.length > 0 && (
-          <div className="category-strip" role="group" aria-label="Filter by category">
-            <button
-              type="button"
-              className={`category-chip ${activeCategory === 'all' ? 'category-chip--active' : ''}`}
-              aria-pressed={activeCategory === 'all'}
-              onClick={() => setCategoryFilter('all')}
+        {/* Clean 1-Row Dropdown Toolbar (Zone + Category + Sort) */}
+        <div
+          className={`filter-toolbar ${selectedRegion ? 'filter-toolbar--no-zone' : ''}`}
+          role="group"
+          aria-label="Filter and sort gap items"
+        >
+          {!selectedRegion && (
+            <select
+              className="filter-select"
+              value={zoneFilter}
+              onChange={(e) => setZoneFilter(e.target.value as GeopoliticalZoneCode | 'all')}
+              aria-label={copy.zoneFilterAria}
             >
-              {copy.allCategories}
-            </button>
-            {topCategories.map(({ key, count }) => (
-              <button
-                key={key}
-                type="button"
-                className={`category-chip ${activeCategory === key ? 'category-chip--active' : ''}`}
-                aria-pressed={activeCategory === key}
-                onClick={() => setCategoryFilter((prev) => (prev === key ? 'all' : key))}
-              >
-                <span>{formatCategory(key, uiLang)}</span>
-                <span className="category-chip__count">{count}</span>
-              </button>
+              <option value="all">{copy.allZones}</option>
+              {GEOPOLITICAL_ZONES.map((zone) => (
+                <option key={zone.code} value={zone.code}>
+                  {zone.name} ({zoneOpenCounts[zone.code]})
+                </option>
+              ))}
+            </select>
+          )}
+
+          <select
+            className="filter-select"
+            value={activeCategory}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label={copy.categoryFilterAria}
+          >
+            <option value="all">{copy.allCategories}</option>
+            {availableCategories.map(({ key, count }) => (
+              <option key={key} value={key}>
+                {formatCategory(key, uiLang)} ({count})
+              </option>
             ))}
+          </select>
+
+          <button
+            type="button"
+            className="sort-toggle-btn"
+            onClick={() => setSortMode((prev) => (prev === 'sitelinks' ? 'alpha' : 'sitelinks'))}
+            title="Toggle sort order"
+          >
+            {sortMode === 'sitelinks' ? copy.sortSitelinks : copy.sortAlpha}
+          </button>
+        </div>
+
+        {/* Active Filter Summary + Reset */}
+        {hasActiveFilters && (
+          <div className="panel-search__meta">
+            <span>
+              {filteredItems.length} / {totalVisibleInScope}
+            </span>
+            <button type="button" className="panel-search__clear" onClick={handleResetAll}>
+              {t.clearSearch}
+            </button>
           </div>
         )}
 

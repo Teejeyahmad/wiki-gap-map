@@ -3,7 +3,7 @@ import { ACTIVE_LANGS, WIKI_TARGETS, WIKIMEDIA_USER_AGENT } from '../config/wiki
 import { gapStore } from '../store/gapStore.js';
 import { normalizeNigerianRegion } from '../geo/nigeriaRegion.js';
 const SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
-const MAX_CONCURRENCY = 1;
+const MAX_CONCURRENCY = 4;
 const REQUEST_TIMEOUT_MS = 25_000;
 
 interface CategoryBucket {

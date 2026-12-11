@@ -19,6 +19,47 @@ const SNAP_HEIGHTS_VH: Record<SheetSnap, number> = {
   full: 88,
 };
 
+const PANEL_MICRO_LABELS: Record<
+  UiLang,
+  {
+    expandPanel: string;
+    shrinkPanel: string;
+    hidePanel: string;
+    showPanel: string;
+  }
+> = {
+  en: {
+    expandPanel: 'Expand panel',
+    shrinkPanel: 'Default width',
+    hidePanel: 'Hide panel',
+    showPanel: 'Show list',
+  },
+  ha: {
+    expandPanel: 'Faɗaɗa gefe',
+    shrinkPanel: 'Maida girma',
+    hidePanel: 'Ɓoye gefe',
+    showPanel: 'Nuna jerin',
+  },
+  yo: {
+    expandPanel: 'Fẹ̀ pánẹ́lì',
+    shrinkPanel: 'Ìwọ̀n àtẹ̀yìnwá',
+    hidePanel: 'Pa pánẹ́lì mọ́',
+    showPanel: 'Fi àtòjọ hàn',
+  },
+  ig: {
+    expandPanel: 'Gbasaa ogwe',
+    shrinkPanel: 'Obosara mbụ',
+    hidePanel: 'Zoo ogwe',
+    showPanel: 'Gosi ndepụta',
+  },
+  pcm: {
+    expandPanel: 'Widen panel',
+    shrinkPanel: 'Normal width',
+    hidePanel: 'Hide panel',
+    showPanel: 'Show list',
+  },
+};
+
 function isValidLang(value: unknown): value is Lang {
   return typeof value === 'string' && LANGS.includes(value as Lang);
 }
@@ -36,12 +77,17 @@ export default function App() {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [liveEvent, setLiveEvent] = useState<LiveClosureEvent | null>(null);
 
+  // Side panel visibility & desktop width state
+  const [isPanelHidden, setIsPanelHidden] = useState(false);
+  const [isPanelExpanded, setIsPanelExpanded] = useState(false);
+
   // Mobile bottom sheet state
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('half');
   const [dragHeightVh, setDragHeightVh] = useState<number | null>(null);
   const dragStartRef = useRef<{ y: number; startVh: number } | null>(null);
 
   const t = UI_STRINGS[uiLang];
+  const panelCopy = PANEL_MICRO_LABELS[uiLang];
 
   // Sync light/dark theme attribute and localStorage
   useEffect(() => {
@@ -208,12 +254,17 @@ export default function App() {
 
   const handleSelectRegion = (region: string | null) => {
     setSelectedRegion(region);
-    if (region && sheetSnap === 'full') {
-      setSheetSnap('half');
+    if (region) {
+      setIsPanelHidden(false);
+      if (sheetSnap === 'full') {
+        setSheetSnap('half');
+      }
     }
   };
 
-  const activeHeightVh = dragHeightVh ?? SNAP_HEIGHTS_VH[sheetSnap];
+  const rawSheetVh = dragHeightVh ?? SNAP_HEIGHTS_VH[sheetSnap];
+  const effectiveSheetVh = isPanelHidden ? 0 : rawSheetVh;
+  const desktopPanelWidthPx = isPanelHidden ? 0 : isPanelExpanded ? 480 : 340;
 
   return (
     <div className="app">
@@ -242,8 +293,15 @@ export default function App() {
       </header>
 
       <div
-        className="app__body"
-        style={{ '--sheet-height': `${activeHeightVh}dvh` } as React.CSSProperties}
+        className={`app__body ${isPanelHidden ? 'app__body--panel-hidden' : ''} ${
+          isPanelExpanded ? 'app__body--panel-expanded' : ''
+        }`}
+        style={
+          {
+            '--sheet-height': `${effectiveSheetVh}dvh`,
+            '--panel-width': `${desktopPanelWidthPx}px`,
+          } as React.CSSProperties
+        }
       >
         <MapView
           items={items}
@@ -255,7 +313,7 @@ export default function App() {
           selectedRegion={selectedRegion}
           onSelectRegion={handleSelectRegion}
           resetLabel={t.resetView}
-          sheetHeightVh={activeHeightVh}
+          sheetHeightVh={effectiveSheetVh}
         />
 
         <LiveActivityToast
@@ -263,49 +321,152 @@ export default function App() {
           uiLang={uiLang}
           onInspect={(item) => {
             setLang(liveEvent?.edition ?? lang);
+            setIsPanelHidden(false);
             handleSelectItem(item);
           }}
           onDismiss={() => setLiveEvent(null)}
         />
 
-        <aside className={`panel ${dragHeightVh !== null ? 'panel--dragging' : ''}`}>
-          {/* Mobile Drag Handle */}
-          <div
-            className="panel__drag-zone"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onClick={cycleSnap}
-            role="button"
-            tabIndex={0}
-            aria-label="Resize side panel"
+        {isPanelHidden ? (
+          <button
+            type="button"
+            className="panel-restore-fab"
+            onClick={() => setIsPanelHidden(false)}
+            aria-label={panelCopy.showPanel}
           >
-            <span className="panel__drag-pill" />
-          </div>
-
-          <div className="panel__header">
-            <div className="panel__header-title">
-              <h2>
-                {lang.toUpperCase()} {t.wikipediaSuffix}
-              </h2>
-              <span className="panel__total-badge">{totalVisibleGaps}</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M15 3v18" />
+            </svg>
+            <span>{panelCopy.showPanel}</span>
+            <span className="panel-restore-fab__badge">
+              {lang.toUpperCase()} · {totalVisibleGaps}
+            </span>
+          </button>
+        ) : (
+          <aside
+            className={`panel ${isPanelExpanded ? 'panel--expanded' : ''} ${
+              dragHeightVh !== null ? 'panel--dragging' : ''
+            }`}
+          >
+            {/* Mobile Drag Handle */}
+            <div
+              className="panel__drag-zone"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onClick={cycleSnap}
+              role="button"
+              tabIndex={0}
+              aria-label="Resize side panel"
+            >
+              <span className="panel__drag-pill" />
             </div>
-          </div>
 
-          <Counters
-            items={items}
-            lang={lang}
-            uiLang={uiLang}
-            selectedItem={selectedItem}
-            onSelectItem={handleSelectItem}
-            selectedRegion={selectedRegion}
-            onSelectRegion={(region) => handleSelectRegion(region)}
-            onClearRegion={() => setSelectedRegion(null)}
-            onSearchFocus={() => {
-              if (sheetSnap === 'peek') setSheetSnap('half');
-            }}
-          />
-        </aside>
+            <div className="panel__header">
+              <div className="panel__header-title">
+                <h2>
+                  {lang.toUpperCase()} {t.wikipediaSuffix}
+                </h2>
+                <span className="panel__total-badge">{totalVisibleGaps}</span>
+              </div>
+
+              <div className="panel__window-actions">
+                <button
+                  type="button"
+                  className="panel-action-btn panel-action-btn--desktop"
+                  onClick={() => setIsPanelExpanded((prev) => !prev)}
+                  aria-pressed={isPanelExpanded}
+                  aria-label={isPanelExpanded ? panelCopy.shrinkPanel : panelCopy.expandPanel}
+                  title={isPanelExpanded ? panelCopy.shrinkPanel : panelCopy.expandPanel}
+                >
+                  {isPanelExpanded ? (
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="4 14 10 14 10 20" />
+                      <polyline points="20 10 14 10 14 4" />
+                      <line x1="14" x2="21" y1="10" y2="3" />
+                      <line x1="3" x2="10" y1="21" y2="14" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="15 3 21 3 21 9" />
+                      <polyline points="9 21 3 21 3 15" />
+                      <line x1="21" x2="14" y1="3" y2="10" />
+                      <line x1="3" x2="10" y1="21" y2="14" />
+                    </svg>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="panel-action-btn"
+                  onClick={() => setIsPanelHidden(true)}
+                  aria-label={panelCopy.hidePanel}
+                  title={panelCopy.hidePanel}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <Counters
+              items={items}
+              lang={lang}
+              uiLang={uiLang}
+              selectedItem={selectedItem}
+              onSelectItem={handleSelectItem}
+              selectedRegion={selectedRegion}
+              onSelectRegion={(region) => handleSelectRegion(region)}
+              onClearRegion={() => setSelectedRegion(null)}
+              onSearchFocus={() => {
+                if (sheetSnap === 'peek') setSheetSnap('half');
+              }}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );
