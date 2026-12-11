@@ -381,7 +381,7 @@ function extractEnglishWikiTitle(enUrl?: string): string | null {
   try {
     const parsed = new URL(enUrl);
     const match = parsed.pathname.match(/\/wiki\/(.+)$/);
-    return match ? decodeURIComponent(match[1]) : null;
+    return match ? decodeURIComponent(match[1] || '') : null;
   } catch {
     return null;
   }
@@ -1063,6 +1063,36 @@ export function MapView({
   }, [ready, items, lang]);
 
   // Fly smoothly to selected item on desktop & mobile
+  // useEffect(() => {
+  //   const map = mapRef.current;
+  //   if (!ready || !map || !selectedItem) return;
+  //   if (!Number.isFinite(selectedItem.lng) || !Number.isFinite(selectedItem.lat)) return;
+
+  //   const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
+  //   setZoomedState(selectedItem.region ?? selectedItem.label);
+
+  //   const rafId = window.requestAnimationFrame(() => {
+  //     map.resize();
+  //     const targetSheetVh =
+  //       window.innerWidth <= MOBILE_BREAKPOINT_PX
+  //         ? Math.min(sheetHeightRef.current, 45)
+  //         : sheetHeightRef.current;
+
+  //     map.flyTo({
+  //       center: coords,
+  //       zoom: Math.max(map.getZoom(), 11.2),
+  //       speed: 1.5,
+  //       curve: 1.2,
+  //       padding: getSafePadding(map, targetSheetVh, 72),
+  //       essential: true,
+  //     });
+  //   });
+
+  //   return () => {
+  //     window.cancelAnimationFrame(rafId);
+  //   };
+  // }, [ready, selectedItem]);
+  // Fly smoothly to selected item while keeping neighboring pins in frame
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !selectedItem) return;
@@ -1073,17 +1103,21 @@ export function MapView({
 
     const rafId = window.requestAnimationFrame(() => {
       map.resize();
-      const targetSheetVh =
-        window.innerWidth <= MOBILE_BREAKPOINT_PX
-          ? Math.min(sheetHeightRef.current, 45)
-          : sheetHeightRef.current;
+      const isMobile = window.innerWidth <= MOBILE_BREAKPOINT_PX;
+      const targetSheetVh = isMobile
+        ? Math.min(sheetHeightRef.current, 45)
+        : sheetHeightRef.current;
+
+      // Regional zoom (~7.4 mobile, ~7.8 desktop) preserves neighboring pins
+      const minComfortZoom = isMobile ? 7.4 : 7.8;
+      const targetZoom = Math.min(Math.max(map.getZoom(), minComfortZoom), 9.2);
 
       map.flyTo({
         center: coords,
-        zoom: Math.max(map.getZoom(), 11.2),
-        speed: 1.5,
+        zoom: targetZoom,
+        speed: 1.35,
         curve: 1.2,
-        padding: getSafePadding(map, targetSheetVh, 72),
+        padding: getSafePadding(map, targetSheetVh, 64),
         essential: true,
       });
     });

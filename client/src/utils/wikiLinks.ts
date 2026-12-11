@@ -12,9 +12,9 @@ function extractTitleFromWikiUrl(url?: string): string | null {
   const match = url.match(/\/wiki\/(.+)$/);
   if (!match) return null;
   try {
-    return decodeURIComponent(match[1]);
+    return decodeURIComponent(match[1] || '');
   } catch {
-    return match[1];
+    return match[1] || null;
   }
 }
 
@@ -60,7 +60,8 @@ export function getEditButtonUrl(item: GapItem, lang: Lang): string {
     return `https://${WIKI_DOMAINS[lang]}/wiki/Special:ContentTranslation?${params.toString()}`;
   }
 
-  const safeLabel = typeof item.label === 'string' && item.label ? item.label : item.qid ?? 'Article';
+  const safeLabel =
+    typeof item.label === 'string' && item.label ? item.label : (item.qid ?? 'Article');
   const slug = encodeURIComponent(safeLabel.replace(/ /g, '_'));
   return `https://${WIKI_DOMAINS[lang]}/w/index.php?title=${slug}&action=edit`;
 }
