@@ -7,8 +7,8 @@ interface Props {
   uiLang?: UiLang;
 }
 
-const MIN_DISPLAY_MS = 1750;
-const EXIT_FADE_MS = 550;
+const MIN_DISPLAY_MS = 3000;
+const EXIT_FADE_MS = 650;
 
 const SPLASH_COPY: Record<
   UiLang,
