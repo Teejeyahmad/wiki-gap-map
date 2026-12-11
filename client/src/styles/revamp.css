@@ -2236,4 +2236,62 @@ body {
   .guide-status-grid {
     grid-template-columns: 1fr;
   }
+  /* Header & 2-Row Edition Switcher */
+  .app__header {
+    flex-wrap: wrap !important;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .app__brand {
+    margin-right: auto;
+    min-width: 0;
+  }
+
+  .app__header-right {
+    display: contents;
+  }
+
+  .brand-logo__subtitle,
+  .wiki-lang-trigger__label {
+    display: none;
+  }
+
+  .wiki-lang-trigger__short {
+    display: inline;
+  }
+
+  .guide-trigger-btn {
+    order: 1;
+    height: 32px;
+    padding: 0 9px;
+    flex-shrink: 0;
+  }
+
+  .guide-trigger-btn__label {
+    display: none;
+  }
+
+  .header-utilities {
+    order: 2;
+    flex-shrink: 0;
+  }
+
+  .edition-switcher {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 3px;
+  }
+
+  .edition-pill {
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 0.74rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
