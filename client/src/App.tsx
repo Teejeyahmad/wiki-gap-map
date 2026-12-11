@@ -10,6 +10,8 @@ import { MOCK_ITEMS } from './data/mockItems';
 import { applyChange } from './lib/applyChange';
 import type { ThemeMode } from './lib/colors';
 import { UI_STRINGS, type UiLang } from './lib/uiStrings';
+import { HowToUseModal } from './components/HowToUseModal';
+import { HOW_TO_USE_STRINGS } from './lib/howToUseStrings';
 
 type SheetSnap = 'peek' | 'half' | 'full';
 
@@ -88,6 +90,11 @@ export default function App() {
 
   const t = UI_STRINGS[uiLang];
   const panelCopy = PANEL_MICRO_LABELS[uiLang];
+
+  const [isGuideOpen, setIsGuideOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#how-to-use',
+  );
+  const guideCopy = HOW_TO_USE_STRINGS[uiLang] ?? HOW_TO_USE_STRINGS.en;
 
   // Sync light/dark theme attribute and localStorage
   useEffect(() => {
@@ -280,16 +287,46 @@ export default function App() {
             <span className="live-pill__dot" aria-hidden="true" />
             <span>LIVE</span>
           </span>
+
+          <HowToUseModal
+            isOpen={isGuideOpen}
+            uiLang={uiLang}
+            onUiLangChange={setUiLang}
+            onClose={() => {
+              setIsGuideOpen(false);
+              if (window.location.hash === '#how-to-use') {
+                window.history.replaceState(
+                  null,
+                  '',
+                  window.location.pathname + window.location.search,
+                );
+              }
+            }}
+          />
         </div>
 
-        <LanguageMenu
-          mapLang={lang}
-          onMapLangChange={setLang}
-          uiLang={uiLang}
-          onUiLangChange={setUiLang}
-          theme={theme}
-          onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-        />
+        <div className="app__header-right">
+          <button
+            type="button"
+            className="guide-trigger-btn"
+            onClick={() => setIsGuideOpen(true)}
+            aria-label={guideCopy.triggerLabel}
+          >
+            <span className="guide-trigger-btn__icon" aria-hidden="true">
+              ?
+            </span>
+            <span className="guide-trigger-btn__label">{guideCopy.triggerLabel}</span>
+          </button>
+
+          <LanguageMenu
+            mapLang={lang}
+            onMapLangChange={setLang}
+            uiLang={uiLang}
+            onUiLangChange={setUiLang}
+            theme={theme}
+            onThemeToggle={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          />
+        </div>
       </header>
 
       <div
