@@ -2068,17 +2068,16 @@ body {
 11. Floating Map AI Copilot ("Ask the Atlas") — Desktop Positioning
    ========================================================================== */
 .map-hud {
-  top: calc(var(--header-height, 64px) + 14px);
+  top: 14px;
   z-index: 18;
 }
 
 .monograph-card {
   z-index: 20;
 }
-
 .map-ai-dock {
   position: absolute;
-  top: calc(var(--header-height, 64px) + 44px);
+  top: 100px;
   left: 16px;
   z-index: 22;
   display: flex;
@@ -2215,7 +2214,7 @@ body {
   position: relative;
   z-index: 30;
   width: min(355px, calc(100vw - 32px));
-  max-height: min(450px, calc(100dvh - var(--header-height, 64px) - 140px));
+  max-height: min(360px, calc(100dvh - 300px));
   display: flex;
   flex-direction: column;
   border-radius: 15px;
@@ -2687,7 +2686,7 @@ body {
 
   /* Row 2 Left (top: 58px): Floating Ask the Atlas Orb */
   .map-ai-dock {
-    top: 58px;
+    top: 54px;
     left: 10px;
     z-index: 26;
   }
@@ -2707,16 +2706,16 @@ body {
 
   /* Row 2 Right (top: 58px): Active Region/Zone HUD Pill */
   .map-hud {
-    top: 58px;
-    right: 10px;
-    left: auto;
+    top: 10px;
+    left: 52px;
+    right: auto;
     transform: none;
-    height: 34px;
-    max-width: calc(100vw - 138px);
+    height: 36px;
+    max-width: calc(100vw - 224px);
     padding: 0 9px;
-    z-index: 18;
+    border-radius: 11px;
+    z-index: 24;
   }
-
   .map-hud__label {
     overflow: hidden;
     text-overflow: ellipsis;

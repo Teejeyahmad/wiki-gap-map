@@ -134,6 +134,19 @@ function summarizeAction(action?: CopilotMapAction): string | undefined {
   return chips.length > 0 ? chips.join(' · ') : undefined;
 }
 
+function hasMapMutation(action?: CopilotMapAction): boolean {
+  if (!action) return false;
+  return Boolean(
+    action.focusQid ||
+    action.region !== undefined ||
+    action.zone !== undefined ||
+    action.category !== undefined ||
+    action.status !== undefined ||
+    action.searchQuery !== undefined ||
+    action.lang !== undefined,
+  );
+}
+
 export function MapAiCopilot({
   activeLang,
   uiLang,
@@ -142,38 +155,70 @@ export function MapAiCopilot({
   onUndoAction,
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [showTeaser, setShowTeaser] = useState(false);
+  const [teaserText, setTeaserText] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const teaserTimerRef = useRef<number | null>(null);
+  const hasShownWelcomeRef = useRef(false);
   const copy = COPILOT_UI[uiLang] ?? COPILOT_UI.en;
 
-  // Show a gentle, non-blocking teaser bubble shortly after splash screen finishes
-  useEffect(() => {
-    const showTimer = window.setTimeout(() => {
-      if (!isOpen) setShowTeaser(true);
-    }, 2600);
+  const scheduleTeaser = (text: string, durationMs: number) => {
+    if (teaserTimerRef.current !== null) {
+      window.clearTimeout(teaserTimerRef.current);
+    }
+    setTeaserText(text);
+    teaserTimerRef.current = window.setTimeout(() => {
+      setTeaserText(null);
+      teaserTimerRef.current = null;
+    }, durationMs);
+  };
 
-    const hideTimer = window.setTimeout(() => {
-      setShowTeaser(false);
-    }, 10500);
+  useEffect(() => {
+    return () => {
+      if (teaserTimerRef.current !== null) {
+        window.clearTimeout(teaserTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Show initial onboarding teaser once shortly after load
+  useEffect(() => {
+    if (hasShownWelcomeRef.current) return;
+    const showTimer = window.setTimeout(() => {
+      if (!isOpen && !hasShownWelcomeRef.current) {
+        hasShownWelcomeRef.current = true;
+        scheduleTeaser(copy.teaser, 8000);
+      }
+    }, 2600);
 
     return () => {
       window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
     };
-  }, [isOpen]);
+  }, [copy.teaser, isOpen]);
 
-  // Auto-scroll chat & focus input when opened
+  // Auto-scroll chat, focus input, and allow Escape to collapse drawer
   useEffect(() => {
     if (!isOpen) return;
-    setShowTeaser(false);
+    hasShownWelcomeRef.current = true;
+    setTeaserText(null);
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 60);
-    return () => window.clearTimeout(focusTimer);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, messages.length, isThinking]);
 
   const sendQuestion = async (rawText: string) => {
@@ -215,10 +260,6 @@ export function MapAiCopilot({
         action?: CopilotMapAction;
       };
 
-      if (data.action) {
-        onApplyAction(data.action);
-      }
-
       setMessages((prev) => [
         ...prev,
         {
@@ -228,6 +269,16 @@ export function MapAiCopilot({
           actionSummary: summarizeAction(data.action),
         },
       ]);
+
+      if (data.action) {
+        onApplyAction(data.action);
+
+        // Auto-collapse drawer when the map/card updates so the Monograph Card is immediately visible
+        if (hasMapMutation(data.action)) {
+          setIsOpen(false);
+          scheduleTeaser(data.answer, 8500);
+        }
+      }
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -260,15 +311,15 @@ export function MapAiCopilot({
           <span className="map-ai-orb__label">{copy.orbLabel}</span>
         </button>
 
-        {showTeaser && !isOpen && (
+        {teaserText && !isOpen && (
           <div className="map-ai-teaser" role="status">
             <button type="button" className="map-ai-teaser__body" onClick={() => setIsOpen(true)}>
-              {copy.teaser}
+              {teaserText}
             </button>
             <button
               type="button"
               className="map-ai-teaser__close"
-              onClick={() => setShowTeaser(false)}
+              onClick={() => setTeaserText(null)}
               aria-label="Dismiss tip"
             >
               ×

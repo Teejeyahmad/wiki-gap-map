@@ -580,26 +580,28 @@ export function registerCopilotRoute(app: Express): void {
         { role: 'user', parts: [{ text: prompt }] },
       ];
 
-      const GEMINI_MODELS: ReadonlyArray<{ model: string; disableThinking: boolean }> = [
-        { model: 'gemini-2.5-flash', disableThinking: true },
-        { model: 'gemini-2.5-flash-lite', disableThinking: true },
-        { model: 'gemini-3-flash-preview', disableThinking: false },
-      ];
+      const configuredModel = process.env.GEMINI_MODEL?.trim();
+      const GEMINI_MODELS: ReadonlyArray<string> = Array.from(
+        new Set([
+          ...(configuredModel ? [configuredModel] : []),
+          'gemini-3.5-flash-lite',
+          'gemini-3.6-flash',
+          'gemini-3.5-flash',
+        ]),
+      );
 
-      for (const candidate of GEMINI_MODELS) {
+      for (const model of GEMINI_MODELS) {
         try {
           const generationConfig: Record<string, unknown> = {
-            temperature: 0.2,
-            maxOutputTokens: 1024,
+            maxOutputTokens: 2048,
             responseMimeType: 'application/json',
+            thinkingConfig: {
+              thinkingLevel: 'LOW',
+            },
           };
 
-          if (candidate.disableThinking) {
-            generationConfig.thinkingConfig = { thinkingBudget: 0 };
-          }
-
           const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${candidate.model}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -614,9 +616,9 @@ export function registerCopilotRoute(app: Express): void {
 
           if (!response.ok) {
             const errText = await response.text().catch(() => '');
-            lastFailureReason = `${candidate.model}_http_${response.status}`;
+            lastFailureReason = `${model}_http_${response.status}`;
             console.warn(
-              `[copilot] ${candidate.model} HTTP ${response.status}:`,
+              `[copilot] ${model} HTTP ${response.status}:`,
               errText.slice(0, 240),
             );
             continue;
@@ -637,14 +639,14 @@ export function registerCopilotRoute(app: Express): void {
             .replace(/\s*```$/, '');
 
           if (!cleanedJson) {
-            lastFailureReason = `${candidate.model}_empty_${payload.candidates?.[0]?.finishReason ?? 'unknown'}`;
-            console.warn(`[copilot] ${candidate.model} empty output:`, lastFailureReason);
+            lastFailureReason = `${model}_empty_${payload.candidates?.[0]?.finishReason ?? 'unknown'}`;
+            console.warn(`[copilot] ${model} empty output:`, lastFailureReason);
             continue;
           }
 
           const parsed = JSON.parse(cleanedJson) as { answer?: unknown; action?: unknown };
           if (typeof parsed.answer !== 'string' || !parsed.answer.trim()) {
-            lastFailureReason = `${candidate.model}_missing_answer`;
+            lastFailureReason = `${model}_missing_answer`;
             continue;
           }
 
@@ -653,13 +655,13 @@ export function registerCopilotRoute(app: Express): void {
             answer: parsed.answer.trim(),
             ...(action ? { action } : {}),
             source: 'llm',
-            model: candidate.model,
+            model,
           } satisfies CopilotChatResponse);
           return;
         } catch (err) {
           lastFailureReason =
-            err instanceof Error ? `${candidate.model}_${err.name}` : `${candidate.model}_error`;
-          console.warn(`[copilot] ${candidate.model} error:`, err);
+            err instanceof Error ? `${model}_${err.name}` : `${model}_error`;
+          console.warn(`[copilot] ${model} error:`, err);
         }
       }
     } else if (openAiKey) {
