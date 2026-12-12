@@ -12,7 +12,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, Geometry, LineString, Point } from 'geojson';
 import { LANGS, type GapItem, type GapState, type Lang } from '@gapmap/shared';
 import { MAP_PALETTES, STATE_COLORS_BY_THEME, type ThemeMode } from '../lib/colors';
-import { getGeopoliticalZone } from '../lib/nigerianZones';
+import { getGeopoliticalZone, getZoneName, type GeopoliticalZoneCode } from '../lib/nigerianZones';
 import { formatCategory, UI_STRINGS, type UiLang } from '../lib/uiStrings';
 import {
   copyStarterStub,
@@ -24,6 +24,35 @@ import '../lib/maplibreSetup';
 
 // Tight bounds around Nigeria + wide panning box so portrait mobile viewports can pan/zoom freely
 const NIGERIA_BOUNDS: [number, number, number, number] = [2.6, 4.2, 14.7, 13.9];
+
+// WGS84 bounding boxes [[west, south], [east, north]] for Nigeria's 6 geopolitical zones
+const ZONE_BOUNDS: Record<GeopoliticalZoneCode, [[number, number], [number, number]]> = {
+  NW: [
+    [3.6, 9.0],
+    [10.6, 13.9],
+  ],
+  NE: [
+    [8.7, 6.5],
+    [14.7, 13.7],
+  ],
+  NC: [
+    [2.7, 6.4],
+    [10.6, 11.3],
+  ],
+  SW: [
+    [2.7, 5.8],
+    [6.05, 9.2],
+  ],
+  SE: [
+    [6.6, 4.8],
+    [8.5, 7.1],
+  ],
+  SS: [
+    [5.0, 4.25],
+    [9.45, 7.6],
+  ],
+};
+
 const MAX_PAN_BOUNDS: [number, number, number, number] = [-22.0, -22.0, 38.0, 38.0];
 const MIN_ZOOM = 3.5;
 const MOBILE_BREAKPOINT_PX = 760;
@@ -233,6 +262,17 @@ function getStateName(props: Record<string, unknown> | null | undefined): string
   return String(props.shapeName ?? props.NAME_1 ?? props.state ?? props.name ?? 'Unknown State');
 }
 
+function normalizeStateKey(name: string): string {
+  const clean = name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+state$/, '');
+  if (clean === 'fct' || clean === 'abuja' || clean === 'federal capital territory') {
+    return 'fct';
+  }
+  return clean;
+}
+
 function getFeatureBounds(feature: Feature<Geometry>): LngLatBoundsLike | null {
   let minLng = Infinity;
   let minLat = Infinity;
@@ -403,14 +443,16 @@ function getEditionMod(state: GapState): string {
 interface Props {
   items: readonly GapItem[];
   lang: Lang;
-  uiLang?: UiLang;
-  theme?: ThemeMode;
-  selectedItem?: GapItem | null;
-  onSelectItem?: (item: GapItem | null) => void;
-  selectedRegion?: string | null;
-  onSelectRegion?: (region: string | null) => void;
-  resetLabel?: string;
-  sheetHeightVh?: number;
+  uiLang: UiLang;
+  theme: ThemeMode;
+  selectedItem: GapItem | null;
+  onSelectItem: (item: GapItem | null) => void;
+  selectedRegion: string | null;
+  onSelectRegion: (region: string | null) => void;
+  selectedZone?: GeopoliticalZoneCode | 'all' | undefined;
+  onSelectZone?: ((zone: GeopoliticalZoneCode | 'all') => void) | undefined;
+  resetLabel: string;
+  sheetHeightVh: number;
 }
 
 export function MapView({
@@ -422,6 +464,8 @@ export function MapView({
   onSelectItem,
   selectedRegion = null,
   onSelectRegion,
+  selectedZone = 'all',
+  onSelectZone,
   resetLabel = 'Reset view',
   sheetHeightVh = 52,
 }: Props) {
@@ -432,6 +476,8 @@ export function MapView({
   const summaryCacheRef = useRef(new Map<string, string>());
   const selectedStateIdRef = useRef<string | number | null>(null);
   const skipNextRegionResetRef = useRef(false);
+  const skipNextZoneResetRef = useRef(false);
+  const prevZoneRef = useRef<GeopoliticalZoneCode | 'all'>(selectedZone);
   const sheetHeightRef = useRef(sheetHeightVh);
   const uiLangRef = useRef<UiLang>(uiLang);
   const langRef = useRef<Lang>(lang);
@@ -442,6 +488,7 @@ export function MapView({
   const onSelectRegionRef = useRef(onSelectRegion);
 
   const [ready, setReady] = useState(false);
+  const [statesLoaded, setStatesLoaded] = useState(false);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const [zoomedState, setZoomedState] = useState<string | null>(null);
   const [stubCopied, setStubCopied] = useState(false);
@@ -613,6 +660,7 @@ export function MapView({
           statesGeoJsonRef.current = geojson;
           const src = map.getSource(STATES_SOURCE_ID) as GeoJSONSource | undefined;
           src?.setData(geojson);
+          setStatesLoaded(true);
         })
         .catch(() => {});
 
@@ -921,12 +969,81 @@ export function MapView({
     };
   }, []);
 
+  // Fly smoothly to geopolitical zone bounds when filtered by zone (e.g. via Ask the Atlas)
+  useEffect(() => {
+    const map = mapRef.current;
+    const prevZone = prevZoneRef.current;
+    prevZoneRef.current = selectedZone;
+
+    if (!ready || !map) return;
+
+    // Specific state or pin selections take camera priority
+    if (selectedRegion || selectedItem) return;
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (!selectedZone || selectedZone === 'all') {
+        if (skipNextZoneResetRef.current) {
+          skipNextZoneResetRef.current = false;
+          return;
+        }
+        if (prevZone && prevZone !== 'all') {
+          setZoomedState(null);
+          safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
+        }
+        return;
+      }
+
+      const bounds = ZONE_BOUNDS[selectedZone];
+      if (!bounds) return;
+
+      setZoomedState(getZoneName(selectedZone));
+      safeFitBounds(map, bounds, sheetHeightRef.current, 48, 950, 7.4);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [ready, selectedZone, selectedRegion, selectedItem]);
+
   // Keep the static selection ring synced with activeItem
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !map.getLayer('items-dots-selected')) return;
     map.setFilter('items-dots-selected', ['==', ['get', 'qid'], activeItem?.qid ?? '']);
   }, [ready, activeItem]);
+
+  // Highlight polygon & fly smoothly when selectedRegion is set programmatically (e.g. via Ask the Atlas)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !statesLoaded || !map || !selectedRegion || !statesGeoJsonRef.current) return;
+
+    const targetKey = normalizeStateKey(selectedRegion);
+    const featureIndex = statesGeoJsonRef.current.features.findIndex(
+      (f) => normalizeStateKey(getStateName(f.properties)) === targetKey,
+    );
+    if (featureIndex === -1) return;
+
+    const matchedFeature = statesGeoJsonRef.current.features[featureIndex]!;
+    const featureId = matchedFeature.id ?? featureIndex;
+
+    if (selectedStateIdRef.current !== null && selectedStateIdRef.current !== featureId) {
+      map.setFeatureState(
+        { source: STATES_SOURCE_ID, id: selectedStateIdRef.current },
+        { selected: false },
+      );
+    }
+
+    selectedStateIdRef.current = featureId;
+    map.setFeatureState({ source: STATES_SOURCE_ID, id: featureId }, { selected: true });
+    setZoomedState(selectedRegion);
+
+    if (!selectedItem) {
+      const bounds = getFeatureBounds(matchedFeature);
+      if (bounds) {
+        safeFitBounds(map, bounds, sheetHeightRef.current, 48, 700, 9.5);
+      }
+    }
+  }, [ready, statesLoaded, selectedRegion, selectedItem]);
 
   // Clear polygon selection highlight & zoom out when selectedRegion is cleared from side panel
   useEffect(() => {
@@ -946,11 +1063,11 @@ export function MapView({
       return;
     }
 
-    if (!activeItem && zoomedState !== null) {
+    if (!activeItem && zoomedState !== null && (!selectedZone || selectedZone === 'all')) {
       setZoomedState(null);
       safeFitBounds(map, NIGERIA_BOUNDS, sheetHeightRef.current, 32, 650);
     }
-  }, [ready, selectedRegion, activeItem, zoomedState]);
+  }, [ready, selectedRegion, activeItem, zoomedState, selectedZone]);
 
   // Update map paint colors dynamically when light/dark theme toggles
   useEffect(() => {
@@ -1058,36 +1175,6 @@ export function MapView({
     source?.setData(toGeoJson(items, lang));
   }, [ready, items, lang]);
 
-  // Fly smoothly to selected item on desktop & mobile
-  // useEffect(() => {
-  //   const map = mapRef.current;
-  //   if (!ready || !map || !selectedItem) return;
-  //   if (!Number.isFinite(selectedItem.lng) || !Number.isFinite(selectedItem.lat)) return;
-
-  //   const coords: [number, number] = [selectedItem.lng, selectedItem.lat];
-  //   setZoomedState(selectedItem.region ?? selectedItem.label);
-
-  //   const rafId = window.requestAnimationFrame(() => {
-  //     map.resize();
-  //     const targetSheetVh =
-  //       window.innerWidth <= MOBILE_BREAKPOINT_PX
-  //         ? Math.min(sheetHeightRef.current, 45)
-  //         : sheetHeightRef.current;
-
-  //     map.flyTo({
-  //       center: coords,
-  //       zoom: Math.max(map.getZoom(), 11.2),
-  //       speed: 1.5,
-  //       curve: 1.2,
-  //       padding: getSafePadding(map, targetSheetVh, 72),
-  //       essential: true,
-  //     });
-  //   });
-
-  //   return () => {
-  //     window.cancelAnimationFrame(rafId);
-  //   };
-  // }, [ready, selectedItem]);
   // Fly smoothly to selected item while keeping neighboring pins in frame
   useEffect(() => {
     const map = mapRef.current;
@@ -1134,9 +1221,11 @@ export function MapView({
   const handleResetView = () => {
     const map = mapRef.current;
     skipNextRegionResetRef.current = true;
+    skipNextZoneResetRef.current = true;
     setZoomedState(null);
     onSelectItem?.(null);
     onSelectRegion?.(null);
+    onSelectZone?.('all');
 
     if (selectedStateIdRef.current !== null && map) {
       map.setFeatureState(

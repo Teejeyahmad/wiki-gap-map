@@ -7,13 +7,11 @@ import { LANGS, type Lang } from '@gapmap/shared';
 import { ACTIVE_LANGS } from './config/wikis.js';
 import { replayController, seedStarterItemsIfEmpty } from './demo/replay.js';
 import { runBatchDiscovery } from './jobs/batchFetch.js';
-import {
-  confirmSweepScheduler,
-  runConfirmationSweep,
-} from './jobs/confirmSweep.js';
+import { confirmSweepScheduler, runConfirmationSweep } from './jobs/confirmSweep.js';
 import { liveStreamWorker } from './jobs/liveStream.js';
 import { gapStore } from './store/gapStore.js';
 import { attachBroadcaster } from './ws/broadcaster.js';
+import { registerCopilotRoute } from './routes/copilot.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,7 +67,7 @@ async function main() {
   app.get('/api/items', (_req, res) => {
     res.json(gapStore.getSnapshot());
   });
-
+  registerCopilotRoute(app);
   // Manual triggers for batch SPARQL discovery and 7-day confirmation sweep
   app.post('/api/sync', async (_req, res) => {
     const result = await runBatchDiscovery();

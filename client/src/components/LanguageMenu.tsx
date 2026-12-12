@@ -23,24 +23,31 @@ export function LanguageMenu({
   onThemeToggle,
 }: Props) {
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [editionDropdownOpen, setEditionDropdownOpen] = useState(false);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
+  const editionDropdownRef = useRef<HTMLDivElement>(null);
 
   const t = UI_STRINGS[uiLang];
   const isDark = theme === 'dark';
 
-  // Close the Wikimedia UI language popover on outside click or Escape
+  // Close either popover on outside pointerdown or Escape
   useEffect(() => {
-    if (!langDropdownOpen) return;
+    if (!langDropdownOpen && !editionDropdownOpen) return;
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (langDropdownRef.current && !langDropdownRef.current.contains(target)) {
         setLangDropdownOpen(false);
+      }
+      if (editionDropdownRef.current && !editionDropdownRef.current.contains(target)) {
+        setEditionDropdownOpen(false);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLangDropdownOpen(false);
+        setEditionDropdownOpen(false);
       }
     };
 
@@ -50,7 +57,7 @@ export function LanguageMenu({
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [langDropdownOpen]);
+  }, [langDropdownOpen, editionDropdownOpen]);
 
   const handleThemeClick = () => {
     if (
@@ -68,7 +75,7 @@ export function LanguageMenu({
 
   return (
     <>
-      {/* 1. Always-Visible 1-Tap Wikipedia Edition Segmented Bar */}
+      {/* 1. Desktop 1-Tap Wikipedia Edition Segmented Bar (Hidden on Mobile) */}
       <div className="edition-switcher" role="group" aria-label={t.mapLangLabel}>
         {LANGS.map((lang) => {
           const isActive = lang === mapLang;
@@ -87,9 +94,90 @@ export function LanguageMenu({
         })}
       </div>
 
-      {/* 2. Right-Aligned Utility Controls (UI Language Popover + Theme Toggle) */}
+      {/* 2. Right-Aligned Utility Dock (Mobile Edition Dropdown + UI Language Icon + Theme Icon) */}
       <div className="header-utilities">
-        <div className="wiki-lang-dropdown" ref={dropdownRef}>
+        {/* Compact Wikipedia Edition Dropdown (Mobile Only) */}
+        <div className="mobile-edition-dropdown" ref={editionDropdownRef}>
+          <button
+            type="button"
+            className="mobile-edition-trigger"
+            aria-haspopup="listbox"
+            aria-expanded={editionDropdownOpen}
+            aria-label={t.mapLangLabel}
+            title={t.mapLangLabel}
+            onClick={() => {
+              setEditionDropdownOpen((prev) => !prev);
+              setLangDropdownOpen(false);
+            }}
+          >
+            <span className="mobile-edition-trigger__code">{mapLang.toUpperCase()}</span>
+            <svg
+              className={`wiki-lang-trigger__chevron ${
+                editionDropdownOpen ? 'wiki-lang-trigger__chevron--open' : ''
+              }`}
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          {editionDropdownOpen && (
+            <ul
+              className="wiki-lang-popover mobile-edition-popover"
+              role="listbox"
+              aria-label={t.mapLangLabel}
+            >
+              {LANGS.map((lang) => {
+                const isSelected = lang === mapLang;
+                return (
+                  <li key={lang} role="option" aria-selected={isSelected}>
+                    <button
+                      type="button"
+                      className={`wiki-lang-option ${
+                        isSelected ? 'wiki-lang-option--selected' : ''
+                      }`}
+                      onClick={() => {
+                        onMapLangChange(lang);
+                        setEditionDropdownOpen(false);
+                      }}
+                    >
+                      <span className="wiki-lang-option__name">{LANGUAGE_NAMES[lang]}</span>
+                      <span className="wiki-lang-option__right">
+                        <span className="wiki-lang-option__code">{lang.toUpperCase()}</span>
+                        {isSelected && (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {/* UI Language Dropdown */}
+        <div className="wiki-lang-dropdown" ref={langDropdownRef}>
           <button
             type="button"
             className="wiki-lang-trigger"
@@ -97,7 +185,10 @@ export function LanguageMenu({
             aria-expanded={langDropdownOpen}
             aria-label={t.uiLangLabel}
             title={t.uiLangLabel}
-            onClick={() => setLangDropdownOpen((prev) => !prev)}
+            onClick={() => {
+              setLangDropdownOpen((prev) => !prev);
+              setEditionDropdownOpen(false);
+            }}
           >
             {/* Wikimedia Codex '文A' Language Icon */}
             <svg
@@ -175,6 +266,7 @@ export function LanguageMenu({
           )}
         </div>
 
+        {/* Theme Icon Toggle */}
         <button
           type="button"
           className="theme-toggle"

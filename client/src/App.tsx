@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS, type GapItem, type Lang } from '@gapmap/shared';
 import { BrandLogo } from './components/BrandLogo';
-import { Counters } from './components/Counters';
+import { Counters, type SortMode, type VisibleState } from './components/Counters';
+import { HowToUseModal } from './components/HowToUseModal';
 import { LanguageMenu } from './components/LanguageMenu';
 import { LiveActivityToast, type LiveClosureEvent } from './components/LiveActivityToast';
 import { LoadingScreen } from './components/LoadingScreen';
+import { MapAiCopilot, type CopilotMapAction } from './components/MapAiCopilot';
 import { MapView } from './components/MapView';
 import { MOCK_ITEMS } from './data/mockItems';
 import { applyChange } from './lib/applyChange';
 import type { ThemeMode } from './lib/colors';
-import { UI_STRINGS, type UiLang } from './lib/uiStrings';
-import { HowToUseModal } from './components/HowToUseModal';
 import { HOW_TO_USE_STRINGS } from './lib/howToUseStrings';
+import type { GeopoliticalZoneCode } from './lib/nigerianZones';
+import { UI_STRINGS, type UiLang } from './lib/uiStrings';
 
 type SheetSnap = 'peek' | 'half' | 'full';
 
@@ -79,6 +81,18 @@ export default function App() {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [liveEvent, setLiveEvent] = useState<LiveClosureEvent | null>(null);
 
+  // Lifted filter & sort states shared between Counters and MapAiCopilot
+  const [searchQuery, setSearchQuery] = useState('');
+  const [zoneFilter, setZoneFilter] = useState<GeopoliticalZoneCode | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('sitelinks');
+
+  // How to Use modal state
+  const [isGuideOpen, setIsGuideOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#how-to-use',
+  );
+
   // Side panel visibility & desktop width state
   const [isPanelHidden, setIsPanelHidden] = useState(false);
   const [isPanelExpanded, setIsPanelExpanded] = useState(false);
@@ -90,10 +104,6 @@ export default function App() {
 
   const t = UI_STRINGS[uiLang];
   const panelCopy = PANEL_MICRO_LABELS[uiLang];
-
-  const [isGuideOpen, setIsGuideOpen] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === '#how-to-use',
-  );
   const guideCopy = HOW_TO_USE_STRINGS[uiLang] ?? HOW_TO_USE_STRINGS.en;
 
   // Sync light/dark theme attribute and localStorage
@@ -262,11 +272,73 @@ export default function App() {
   const handleSelectRegion = (region: string | null) => {
     setSelectedRegion(region);
     if (region) {
+      setZoneFilter('all');
       setIsPanelHidden(false);
       if (sheetSnap === 'full') {
         setSheetSnap('half');
       }
     }
+  };
+
+  const handleApplyCopilotAction = (action: CopilotMapAction) => {
+    if (action.lang) {
+      setLang(action.lang);
+    }
+
+    if (action.focusQid) {
+      // Clear regional/text filters so the target pin renders and opens its Monograph Card cleanly
+      setSelectedRegion(null);
+      setZoneFilter('all');
+      setCategoryFilter('all');
+      setStatusFilter('all');
+      setSearchQuery('');
+      setSelectedQid(action.focusQid);
+      if (sheetSnap === 'full') {
+        setSheetSnap('half');
+      }
+      return;
+    }
+
+    setSelectedQid(null);
+
+    if (action.region !== undefined) {
+      setSelectedRegion(action.region);
+      if (action.region) {
+        setZoneFilter('all');
+      }
+    }
+
+    if (action.zone !== undefined) {
+      setZoneFilter(action.zone);
+      if (action.zone !== 'all' && action.region === undefined) {
+        setSelectedRegion(null);
+      }
+    }
+
+    if (action.category !== undefined) {
+      setCategoryFilter(action.category);
+    }
+
+    if (action.status !== undefined) {
+      setStatusFilter(action.status);
+    }
+
+    if (action.sortMode) {
+      setSortMode(action.sortMode);
+    }
+
+    if (action.searchQuery !== undefined) {
+      setSearchQuery(action.searchQuery);
+    }
+  };
+
+  const handleResetAllFilters = () => {
+    setSearchQuery('');
+    setZoneFilter('all');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setSelectedRegion(null);
+    setSelectedQid(null);
   };
 
   const rawSheetVh = dragHeightVh ?? SNAP_HEIGHTS_VH[sheetSnap];
@@ -287,22 +359,6 @@ export default function App() {
             <span className="live-pill__dot" aria-hidden="true" />
             <span>LIVE</span>
           </span>
-
-          <HowToUseModal
-            isOpen={isGuideOpen}
-            uiLang={uiLang}
-            onUiLangChange={setUiLang}
-            onClose={() => {
-              setIsGuideOpen(false);
-              if (window.location.hash === '#how-to-use') {
-                window.history.replaceState(
-                  null,
-                  '',
-                  window.location.pathname + window.location.search,
-                );
-              }
-            }}
-          />
         </div>
 
         <div className="app__header-right">
@@ -349,8 +405,18 @@ export default function App() {
           onSelectItem={handleSelectItem}
           selectedRegion={selectedRegion}
           onSelectRegion={handleSelectRegion}
+          selectedZone={zoneFilter}
+          onSelectZone={setZoneFilter}
           resetLabel={t.resetView}
           sheetHeightVh={effectiveSheetVh}
+        />
+
+        <MapAiCopilot
+          activeLang={lang}
+          uiLang={uiLang}
+          selectedRegion={selectedRegion}
+          onApplyAction={handleApplyCopilotAction}
+          onUndoAction={handleResetAllFilters}
         />
 
         <LiveActivityToast
@@ -498,6 +564,17 @@ export default function App() {
               selectedRegion={selectedRegion}
               onSelectRegion={(region) => handleSelectRegion(region)}
               onClearRegion={() => setSelectedRegion(null)}
+              query={searchQuery}
+              onQueryChange={setSearchQuery}
+              zoneFilter={zoneFilter}
+              onZoneFilterChange={setZoneFilter}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              categoryFilter={categoryFilter}
+              onCategoryFilterChange={setCategoryFilter}
+              sortMode={sortMode}
+              onSortModeChange={setSortMode}
+              onResetAll={handleResetAllFilters}
               onSearchFocus={() => {
                 if (sheetSnap === 'peek') setSheetSnap('half');
               }}
@@ -505,6 +582,18 @@ export default function App() {
           </aside>
         )}
       </div>
+
+      <HowToUseModal
+        isOpen={isGuideOpen}
+        uiLang={uiLang}
+        onUiLangChange={setUiLang}
+        onClose={() => {
+          setIsGuideOpen(false);
+          if (window.location.hash === '#how-to-use') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }}
+      />
     </div>
   );
 }

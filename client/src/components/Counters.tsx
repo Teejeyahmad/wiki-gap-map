@@ -11,8 +11,8 @@ import {
 
 export { normalizeStateName };
 
-type VisibleState = Exclude<GapState, 'existing'>;
-type SortMode = 'sitelinks' | 'alpha';
+export type VisibleState = Exclude<GapState, 'existing'>;
+export type SortMode = 'sitelinks' | 'alpha';
 
 const STATE_KEYS: readonly VisibleState[] = ['open', 'closed', 'confirmed', 'removed'];
 const EDITIONS: readonly Lang[] = ['ha', 'yo', 'ig', 'pcm'];
@@ -110,6 +110,17 @@ interface Props {
   selectedRegion: string | null;
   onSelectRegion?: (region: string) => void;
   onClearRegion: () => void;
+  query: string;
+  onQueryChange: (value: string) => void;
+  zoneFilter: GeopoliticalZoneCode | 'all';
+  onZoneFilterChange: (zone: GeopoliticalZoneCode | 'all') => void;
+  statusFilter: VisibleState | 'all';
+  onStatusFilterChange: (status: VisibleState | 'all') => void;
+  categoryFilter: string;
+  onCategoryFilterChange: (category: string) => void;
+  sortMode: SortMode;
+  onSortModeChange: (mode: SortMode) => void;
+  onResetAll: () => void;
   onSearchFocus?: () => void;
 }
 
@@ -122,13 +133,19 @@ export function Counters({
   selectedRegion,
   onSelectRegion,
   onClearRegion,
+  query,
+  onQueryChange,
+  zoneFilter,
+  onZoneFilterChange,
+  statusFilter,
+  onStatusFilterChange,
+  categoryFilter,
+  onCategoryFilterChange,
+  sortMode,
+  onSortModeChange,
+  onResetAll,
   onSearchFocus,
 }: Props) {
-  const [query, setQuery] = useState('');
-  const [zoneFilter, setZoneFilter] = useState<GeopoliticalZoneCode | 'all'>('all');
-  const [statusFilter, setStatusFilter] = useState<VisibleState | 'all'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [sortMode, setSortMode] = useState<SortMode>('sitelinks');
   const [showLeaderboard, setShowLeaderboard] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -260,7 +277,10 @@ export function Counters({
         if (statusFilter !== 'all' && itemState !== statusFilter) {
           return false;
         }
-        if (activeCategory !== 'all' && (item.category ?? '').trim().toLowerCase() !== activeCategory) {
+        if (
+          activeCategory !== 'all' &&
+          (item.category ?? '').trim().toLowerCase() !== activeCategory
+        ) {
           return false;
         }
         if (!q) return true;
@@ -278,15 +298,7 @@ export function Counters({
   }, [regionScopedItems, lang, query, statusFilter, activeCategory, sortMode]);
 
   const toggleStatusFilter = (state: VisibleState) => {
-    setStatusFilter((prev) => (prev === state ? 'all' : state));
-  };
-
-  const handleResetAll = () => {
-    setQuery('');
-    setZoneFilter('all');
-    setStatusFilter('all');
-    setCategoryFilter('all');
-    if (selectedRegion) onClearRegion();
+    onStatusFilterChange(statusFilter === state ? 'all' : state);
   };
 
   const handleCardClick = (item: GapItem) => {
@@ -361,7 +373,7 @@ export function Counters({
             className="panel-search__input"
             value={query}
             onFocus={onSearchFocus}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQueryChange(e.target.value)}
             placeholder={t.searchPlaceholder}
             aria-label={t.searchPlaceholder}
           />
@@ -371,7 +383,7 @@ export function Counters({
               className="panel-search__inline-clear"
               aria-label={t.clearSearch}
               onClick={() => {
-                setQuery('');
+                onQueryChange('');
                 searchInputRef.current?.focus();
               }}
             >
@@ -457,7 +469,7 @@ export function Counters({
             <select
               className="filter-select"
               value={zoneFilter}
-              onChange={(e) => setZoneFilter(e.target.value as GeopoliticalZoneCode | 'all')}
+              onChange={(e) => onZoneFilterChange(e.target.value as GeopoliticalZoneCode | 'all')}
               aria-label={copy.zoneFilterAria}
             >
               <option value="all">{copy.allZones}</option>
@@ -472,7 +484,7 @@ export function Counters({
           <select
             className="filter-select"
             value={activeCategory}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => onCategoryFilterChange(e.target.value)}
             aria-label={copy.categoryFilterAria}
           >
             <option value="all">{copy.allCategories}</option>
@@ -486,7 +498,7 @@ export function Counters({
           <button
             type="button"
             className="sort-toggle-btn"
-            onClick={() => setSortMode((prev) => (prev === 'sitelinks' ? 'alpha' : 'sitelinks'))}
+            onClick={() => onSortModeChange(sortMode === 'sitelinks' ? 'alpha' : 'sitelinks')}
             title="Toggle sort order"
           >
             {sortMode === 'sitelinks' ? copy.sortSitelinks : copy.sortAlpha}
@@ -499,7 +511,7 @@ export function Counters({
             <span>
               {filteredItems.length} / {totalVisibleInScope}
             </span>
-            <button type="button" className="panel-search__clear" onClick={handleResetAll}>
+            <button type="button" className="panel-search__clear" onClick={onResetAll}>
               {t.clearSearch}
             </button>
           </div>
@@ -511,7 +523,7 @@ export function Counters({
             <li className="item-list__empty-card">
               <p className="item-list__empty-text">{t.noResults}</p>
               {hasActiveFilters && (
-                <button type="button" className="item-list__reset-btn" onClick={handleResetAll}>
+                <button type="button" className="item-list__reset-btn" onClick={onResetAll}>
                   {copy.resetFilters}
                 </button>
               )}
